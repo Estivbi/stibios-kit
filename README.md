@@ -113,6 +113,7 @@ No pisa `AGENTS.md`, `CLAUDE.md` ni `DESIGN.md`. Añade los imports que falten a
 - Lo específico de un proyecto vive en su `AGENTS.md`, nunca en el kit.
 - Sin secretos en este repo.
 - Los agentes del kit son genéricos; si un proyecto necesita uno distinto, se edita en el proyecto y `install.sh` ya no lo pisa (salvo `--force-agents`).
+- Para elegir módulos, añadir agentes o comandos propios y saber qué se sobrescribe, mira [docs/PERSONALIZAR.md](docs/PERSONALIZAR.md).
 - Las dependencias externas (MCP, skills) se fijan a una versión concreta cuando es posible.
 
 ## Versiones
