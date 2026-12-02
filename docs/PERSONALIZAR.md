@@ -1,5 +1,7 @@
 # Personalizar el kit para tu proyecto
 
+**Español** · [English](CUSTOMIZE.md)
+
 El kit no instala todo a ciegas: eliges qué módulos quieres y puedes añadir agentes o comandos propios. Esta guía explica qué manda el kit, qué manda tu proyecto y cómo extenderlo.
 
 ## Qué se instala y qué se respeta

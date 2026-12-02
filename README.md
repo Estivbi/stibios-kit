@@ -1,5 +1,7 @@
 # stibios-kit
 
+**Español** · [English](README.en.md)
+
 [![CI](https://github.com/Estivbi/stibios-kit/actions/workflows/ci.yml/badge.svg)](https://github.com/Estivbi/stibios-kit/actions/workflows/ci.yml) [![Licencia: MIT](https://img.shields.io/badge/licencia-MIT-blue.svg)](LICENSE)
 
 Base común para tus proyectos con Claude Code: flujo SDD/TDD, agentes, comandos, MCP y skills de diseño. Se instala en proyectos nuevos y se sincroniza en los existentes.
@@ -26,6 +28,17 @@ Base común para tus proyectos con Claude Code: flujo SDD/TDD, agentes, comandos
 ```bash
 git clone --branch v0.1.0 https://github.com/Estivbi/stibios-kit.git   # versión fija; sin --branch, la última
 export STIBIOS_KIT="$PWD/stibios-kit"   # añádelo a tu shell para reutilizarlo
+```
+
+### Con el instalador en Rust
+
+[`stibios-init`](https://github.com/Estivbi/stibios-rust) es el instalador multiplataforma del kit. Localiza el kit (`--kit`, `STIBIOS_KIT` o una caché local clonada con `git`) y ejecuta estos mismos scripts:
+
+```bash
+cargo install --locked --git https://github.com/Estivbi/stibios-rust stibios-init
+stibios-init new mi-proyecto --modulos ui,seguridad,devops   # proyecto nuevo + kit
+stibios-init install ~/proyectos/mi-proyecto                 # proyecto existente
+stibios-init doctor ~/proyectos/mi-proyecto                  # comprobar la instalación
 ```
 
 ## Configuración
