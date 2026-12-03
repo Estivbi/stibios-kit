@@ -23,3 +23,13 @@ Incluye qué has encontrado, cómo reproducirlo y su impacto. Responderemos lo a
 ## Versiones soportadas
 
 Solo la última versión publicada recibe correcciones.
+
+---
+
+## Security policy (English)
+
+**Reporting:** do not open a public issue. Use GitHub's private advisories: <https://github.com/Estivbi/stibios-kit/security/advisories/new>. Include what you found, how to reproduce it and its impact. We will reply as soon as possible and note the fix in the [CHANGELOG](CHANGELOG.md).
+
+**In scope:** the scripts in `scripts/` (they run on your machine and write into your projects: command execution from `stibios.config.yml` or ticket values, paths escaping the project), the files in `mcp/` (merged into each project's `.mcp.json`), and the prompts in `agents/` and `commands/` if they allow external actions without the approval the kit promises (for example, exporting tickets without a preview).
+
+**Good to know:** the kit never stores secrets (tokens such as `REFERO_TOKEN` live in your environment, not in git); `scripts/skills.sh` installs third-party skills with `npx skills add` that are not version-pinned, so review them first; MCP servers are remote (Atlassian, Linear, Refero) or run through `npx` (Playwright, pinned), and each is authorized separately from Claude Code; `/exportar` only creates tickets in external services after showing a preview and getting your approval. Only the latest release receives fixes.

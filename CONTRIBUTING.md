@@ -49,3 +49,16 @@ La CI ejecuta lo mismo en Linux y macOS (incluido el bash 3.2 de macOS). Una PR 
 3. Etiqueta el commit: `git tag -a vX.Y.Z -m "vX.Y.Z" && git push origin vX.Y.Z`, y crea la release en GitHub con las notas del changelog.
 
 Los proyectos pueden fijar una versión con `git clone --branch vX.Y.Z`.
+
+---
+
+## Contributing (English)
+
+Thanks for helping improve the kit! You need bash, `git`, `jq`, Node.js, [`bats`](https://bats-core.readthedocs.io) and [`shellcheck`](https://www.shellcheck.net). Run `shellcheck -x -P SCRIPTDIR scripts/*.sh` and `bats tests` before opening a PR; CI runs the same on Linux and macOS (including macOS's bash 3.2), and a PR is not merged with red CI.
+
+- Behavior changes come with tests in `tests/`.
+- One branch per change from `main` (`type/short-description`), PR against `main`, [Conventional Commits](https://www.conventionalcommits.org).
+- Scripts must work with **bash 3.2** (no `${var,,}`, associative arrays, `sed -i` or `readarray`), use `set -euo pipefail`, and stay `shellcheck`-clean.
+- No personal data, project names or secrets: project-specific content lives in each project's `AGENTS.md`, never in the kit.
+- Adding a module, agent or command: follow the Spanish steps above (module file in `base/modulos/`, agent in `agents/`, registration in `scripts/lib.sh`, tests, README row).
+- Issues and PRs may be written in Spanish or English.

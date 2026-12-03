@@ -4,6 +4,12 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 
 ## [Sin publicar]
 
+### Añadido
+- Guía para personalizar el kit (`docs/PERSONALIZAR.md`): módulos, agentes y comandos propios, y qué se sobrescribe al sincronizar.
+- Documentación en inglés: `README.en.md`, `docs/CUSTOMIZE.md` y resúmenes en inglés en `CONTRIBUTING.md` y `SECURITY.md`.
+- Instrucciones para instalar el kit con [`stibios-init`](https://github.com/Estivbi/stibios-rust).
+- `CODEOWNERS` y `.gitattributes` (finales de línea LF para los scripts).
+
 ## [0.1.0]
 
 Primera versión pública.
