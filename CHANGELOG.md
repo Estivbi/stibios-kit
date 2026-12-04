@@ -4,13 +4,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 
 ## [Sin publicar]
 
-### Añadido
-- Guía para personalizar el kit (`docs/PERSONALIZAR.md`): módulos, agentes y comandos propios, y qué se sobrescribe al sincronizar.
-- Documentación en inglés: `README.en.md`, `docs/CUSTOMIZE.md` y resúmenes en inglés en `CONTRIBUTING.md` y `SECURITY.md`.
-- Instrucciones para instalar el kit con [`stibios-init`](https://github.com/Estivbi/stibios-rust).
-- `CODEOWNERS` y `.gitattributes` (finales de línea LF para los scripts).
-
-## [0.1.0]
+## [0.1.0] - 2026-12-04
 
 Primera versión pública.
 
@@ -22,6 +16,10 @@ Primera versión pública.
 - Backlog de tickets en `docs/backlog/` con `/ticket` y `/exportar`: exportación a Jira (MCP de Atlassian), GitHub (`gh`) y Linear (MCP), o CSV importable, siempre con vista previa y aprobación.
 - Licencia MIT, tests con `bats` (61), `shellcheck` y CI en GitHub Actions (Linux, macOS y bash 3.2).
 - Documentos de comunidad: `CONTRIBUTING.md`, `SECURITY.md`, `CODE_OF_CONDUCT.md`, plantillas de issues y de PR.
+- Guía para personalizar el kit (`docs/PERSONALIZAR.md`): módulos, agentes y comandos propios, y qué se sobrescribe al sincronizar.
+- Documentación en inglés: `README.en.md`, `docs/CUSTOMIZE.md` y resúmenes en inglés en `CONTRIBUTING.md` y `SECURITY.md`.
+- Instrucciones para instalar el kit con [`stibios-init`](https://github.com/Estivbi/stibios-rust).
+- `CODEOWNERS` y `.gitattributes` (finales de línea LF para los scripts).
 
 ### Cambiado
 - La fusión de `.mcp.json` es correcta y estable: lo que ya existe en el proyecto manda y el archivo no se reescribe si no cambia.
