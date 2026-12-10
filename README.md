@@ -4,7 +4,58 @@
 
 [![CI](https://github.com/Estivbi/stibios-kit/actions/workflows/ci.yml/badge.svg)](https://github.com/Estivbi/stibios-kit/actions/workflows/ci.yml) [![Licencia: MIT](https://img.shields.io/badge/licencia-MIT-blue.svg)](LICENSE)
 
-Base común para tus proyectos con Claude Code: flujo SDD/TDD, agentes, comandos, MCP y skills de diseño. Se instala en proyectos nuevos y se sincroniza en los existentes.
+**Una forma de trabajar con agentes de IA que se instala en cualquier repositorio en un minuto.** Reglas comunes, flujo spec → test → código, agentes con responsabilidades claras y tickets trazables, todo en archivos de texto versionados en tu propio repo.
+
+## Por qué
+
+Cuando un equipo empieza a programar con IA, cada persona y cada proyecto acaba con sus propias instrucciones: un `CLAUDE.md` por aquí, unas reglas de Cursor por allá, nada revisado y nada igual. El resultado es código difícil de revisar y decisiones que no quedan escritas.
+
+stibios-kit propone una base común y abierta:
+
+- **Un contrato por proyecto** en `AGENTS.md`, el formato abierto que ya leen la mayoría de herramientas de IA para programar.
+- **Un flujo con control humano**: primero la spec con criterios de aceptación, después los tests en rojo, después el código. Nada sale del repo (tickets, publicaciones) sin vista previa y aprobación.
+- **Trazabilidad**: cada cambio parte de un ticket, va en su rama y su PR, y deja documentación y ADRs en `docs/`.
+- **Todo en texto y en tu repo**: sin servicio propio, sin cuenta, sin telemetría. Lo que instala se revisa en un diff.
+- **Mantenible a escala**: cambias la forma de trabajar una vez en el kit y la propagas a todos tus proyectos con un comando.
+
+## Inicio rápido
+
+Requisitos: bash (en Windows, WSL), `git` y `jq`.
+
+```bash
+git clone --branch v0.1.0 https://github.com/Estivbi/stibios-kit.git ~/stibios-kit
+cd tu-proyecto
+~/stibios-kit/scripts/install.sh . --modulos seguridad   # añade ui y devops si los necesitas
+~/stibios-kit/scripts/doctor.sh .                        # comprueba la instalación
+```
+
+Resultado en tu proyecto:
+
+```
+stibios.config.yml        # tu configuración (módulos, tracker, ramas, política de firmas)
+AGENTS.md                 # el contrato del proyecto: rellena stack, estructura y comandos
+CLAUDE.md                 # importa AGENTS.md y la base para Claude Code
+.claude/stibios/base.md   # reglas comunes generadas por el kit (no se edita a mano)
+.claude/agents/           # arquitecto, backend, documentacion, pr-reviewer (+ módulos)
+.claude/commands/         # /ticket, /exportar, /spec, /plan, /tasks, /test
+```
+
+Después rellena los `{{...}}` de `AGENTS.md` y pide a tu herramienta de IA tu primer ticket. Revisa el diff y haz commit. Fuera de tu proyecto, el kit solo anota su ruta en `projects.txt` (local, dentro del propio kit) para poder sincronizarlo después.
+
+## Compatibilidad
+
+| Herramienta | Reglas y flujo (`AGENTS.md` + `base.md`) | Agentes y comandos | Notas |
+|---|---|---|---|
+| Claude Code | Sí | Sí | Soporte completo: lee `CLAUDE.md`, que importa ambos archivos |
+| Codex, Cursor, GitHub Copilot y otras que leen `AGENTS.md` | Sí | No | `AGENTS.md` remite a `.claude/stibios/base.md`; los agentes y comandos son de Claude Code |
+| Herramientas que solo leen su propio archivo (por ejemplo Gemini CLI con `GEMINI.md`) | Configurándolas para leer `AGENTS.md` | No | Consulta la documentación de cada herramienta |
+
+Los scripts (`install.sh`, `doctor.sh`, `backlog.sh`) no dependen de ninguna herramienta de IA. El soporte nativo de más herramientas está en la hoja de ruta.
+
+## Para empresas
+
+El kit no envía datos a ningún sitio, no necesita cuentas y se puede usar desde un fork interno fijado a un tag. Qué hace exactamente, qué conexiones externas puede configurar y cómo encaja con ISO/IEC 27001 o el ENS está en [docs/EMPRESAS.md](docs/EMPRESAS.md). El kit **no es una certificación**: ayuda a dejar evidencias de un desarrollo controlado.
+
 
 ## Contenido
 
@@ -23,7 +74,7 @@ Base común para tus proyectos con Claude Code: flujo SDD/TDD, agentes, comandos
 - Node.js (`npx`) para el MCP de Playwright y para `skills.sh`.
 - [Claude Code](https://claude.com/claude-code). `AGENTS.md` es un formato que leen también otras herramientas, pero `agents/` y `commands/` son específicos de Claude Code.
 
-## Instalación del kit
+## Instalación del kit (detalle)
 
 ```bash
 git clone --branch v0.1.0 https://github.com/Estivbi/stibios-kit.git   # versión fija; sin --branch, la última
@@ -32,10 +83,12 @@ export STIBIOS_KIT="$PWD/stibios-kit"   # añádelo a tu shell para reutilizarlo
 
 ### Con el instalador en Rust
 
-[`stibios-init`](https://github.com/Estivbi/stibios-rust) es el instalador multiplataforma del kit. Localiza el kit (`--kit`, `STIBIOS_KIT` o una caché local clonada con `git`) y ejecuta estos mismos scripts:
+[`stibios-init`](https://github.com/Estivbi/stibios-rust) es el instalador multiplataforma del kit. Localiza el kit (`--kit`, `STIBIOS_KIT` o una caché local clonada con `git`) y ejecuta estos mismos scripts. Por defecto descarga la versión del kit con la que se probó (ver [Versiones](#versiones)).
+
+Descarga el binario de tu sistema desde las [releases de stibios-rust](https://github.com/Estivbi/stibios-rust/releases) (Linux, macOS y Windows, con su `.sha256`) o instálalo con Cargo:
 
 ```bash
-cargo install --locked --git https://github.com/Estivbi/stibios-rust stibios-init
+cargo install --locked --git https://github.com/Estivbi/stibios-rust --tag v0.2.0 stibios-init
 stibios-init new mi-proyecto --modulos ui,seguridad,devops   # proyecto nuevo + kit
 stibios-init install ~/proyectos/mi-proyecto                 # proyecto existente
 stibios-init doctor ~/proyectos/mi-proyecto                  # comprobar la instalación
@@ -132,6 +185,14 @@ No pisa `AGENTS.md`, `CLAUDE.md` ni `DESIGN.md`. Añade los imports que falten a
 ## Versiones
 
 El kit sigue [SemVer](https://semver.org/lang/es/) y cada versión es un tag (`vX.Y.Z`); los cambios están en el [CHANGELOG](CHANGELOG.md). Cada proyecto guarda la versión instalada en `.claude/stibios/.kit-version` y `doctor.sh` avisa si difiere de la del kit.
+
+Mientras el kit esté en `0.x`, una versión menor (`0.2.0`) puede traer cambios incompatibles, siempre explicados en el CHANGELOG; las versiones de parche (`0.1.1`) solo corrigen errores. Se da soporte a la última versión publicada: los arreglos no se llevan a versiones anteriores. Para un uso estable, fija un tag (`git clone --branch vX.Y.Z`) en lugar de `main`.
+
+| stibios-kit | stibios-init | Notas |
+|---|---|---|
+| `v0.1.0` | `v0.2.0` | `stibios-init` descarga este kit por defecto. Con `--kit` o `STIBIOS_KIT` avisa si usas otra versión |
+
+El kit funciona por sí solo: no depende de `stibios-init` ni de otros repositorios.
 
 ## Desarrollo
 

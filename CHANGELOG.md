@@ -4,6 +4,13 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 
 ## [Sin publicar]
 
+### Añadido
+- `docs/EMPRESAS.md` y `docs/ENTERPRISE.md`: qué escribe el kit, qué conexiones externas puede configurar, cómo encaja con ISO/IEC 27001 y el ENS (sin ser una certificación) y recomendaciones para adoptarlo.
+
+### Cambiado
+- El README (en español y en inglés) empieza explicando el problema que resuelve, un inicio rápido con el resultado esperado y una tabla de compatibilidad con otras herramientas de IA.
+- Política de versiones y soporte, tabla de compatibilidad con `stibios-init` y descarga de sus binarios en el README.
+
 ## [0.1.0] - 2026-12-04
 
 Primera versión pública.
