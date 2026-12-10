@@ -85,10 +85,12 @@ export STIBIOS_KIT="$PWD/stibios-kit"   # add it to your shell profile to reuse 
 
 ### With the Rust installer
 
-[`stibios-init`](https://github.com/Estivbi/stibios-rust) is the kit's cross-platform installer. It finds the kit (`--kit`, `STIBIOS_KIT`, or a local cache cloned with `git`) and runs these same scripts:
+[`stibios-init`](https://github.com/Estivbi/stibios-rust) is the kit's cross-platform installer. It finds the kit (`--kit`, `STIBIOS_KIT`, or a local cache cloned with `git`) and runs these same scripts. By default it downloads the kit version it was tested with (see [Versions](#versions)).
+
+Download the binary for your system from the [stibios-rust releases](https://github.com/Estivbi/stibios-rust/releases) (Linux, macOS and Windows, each with its `.sha256`) or install it with Cargo:
 
 ```bash
-cargo install --locked --git https://github.com/Estivbi/stibios-rust stibios-init
+cargo install --locked --git https://github.com/Estivbi/stibios-rust --tag v0.2.0 stibios-init
 stibios-init new my-project --modulos ui,seguridad,devops   # new project + kit
 stibios-init install ~/projects/my-project                  # existing project
 stibios-init doctor ~/projects/my-project                   # check the installation
@@ -186,6 +188,14 @@ It does not overwrite `AGENTS.md`, `CLAUDE.md` or `DESIGN.md`. It adds any missi
 ## Versions
 
 The kit follows [SemVer](https://semver.org) and every release is a tag (`vX.Y.Z`); changes are listed in the [CHANGELOG](CHANGELOG.md). Each project stores the installed version in `.claude/stibios/.kit-version`, and `doctor.sh` warns when it differs from the kit's.
+
+While the kit is at `0.x`, a minor release (`0.2.0`) may include breaking changes, always explained in the CHANGELOG; patch releases (`0.1.1`) only fix bugs. Only the latest release is supported: fixes are not backported. For stable use, pin a tag (`git clone --branch vX.Y.Z`) instead of `main`.
+
+| stibios-kit | stibios-init | Notes |
+|---|---|---|
+| `v0.1.0` | `v0.2.0` | `stibios-init` downloads this kit by default. With `--kit` or `STIBIOS_KIT` it warns if you use another version |
+
+The kit works on its own: it does not depend on `stibios-init` or any other repository.
 
 ## Development
 

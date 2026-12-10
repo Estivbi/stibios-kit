@@ -83,10 +83,12 @@ export STIBIOS_KIT="$PWD/stibios-kit"   # añádelo a tu shell para reutilizarlo
 
 ### Con el instalador en Rust
 
-[`stibios-init`](https://github.com/Estivbi/stibios-rust) es el instalador multiplataforma del kit. Localiza el kit (`--kit`, `STIBIOS_KIT` o una caché local clonada con `git`) y ejecuta estos mismos scripts:
+[`stibios-init`](https://github.com/Estivbi/stibios-rust) es el instalador multiplataforma del kit. Localiza el kit (`--kit`, `STIBIOS_KIT` o una caché local clonada con `git`) y ejecuta estos mismos scripts. Por defecto descarga la versión del kit con la que se probó (ver [Versiones](#versiones)).
+
+Descarga el binario de tu sistema desde las [releases de stibios-rust](https://github.com/Estivbi/stibios-rust/releases) (Linux, macOS y Windows, con su `.sha256`) o instálalo con Cargo:
 
 ```bash
-cargo install --locked --git https://github.com/Estivbi/stibios-rust stibios-init
+cargo install --locked --git https://github.com/Estivbi/stibios-rust --tag v0.2.0 stibios-init
 stibios-init new mi-proyecto --modulos ui,seguridad,devops   # proyecto nuevo + kit
 stibios-init install ~/proyectos/mi-proyecto                 # proyecto existente
 stibios-init doctor ~/proyectos/mi-proyecto                  # comprobar la instalación
@@ -183,6 +185,14 @@ No pisa `AGENTS.md`, `CLAUDE.md` ni `DESIGN.md`. Añade los imports que falten a
 ## Versiones
 
 El kit sigue [SemVer](https://semver.org/lang/es/) y cada versión es un tag (`vX.Y.Z`); los cambios están en el [CHANGELOG](CHANGELOG.md). Cada proyecto guarda la versión instalada en `.claude/stibios/.kit-version` y `doctor.sh` avisa si difiere de la del kit.
+
+Mientras el kit esté en `0.x`, una versión menor (`0.2.0`) puede traer cambios incompatibles, siempre explicados en el CHANGELOG; las versiones de parche (`0.1.1`) solo corrigen errores. Se da soporte a la última versión publicada: los arreglos no se llevan a versiones anteriores. Para un uso estable, fija un tag (`git clone --branch vX.Y.Z`) en lugar de `main`.
+
+| stibios-kit | stibios-init | Notas |
+|---|---|---|
+| `v0.1.0` | `v0.2.0` | `stibios-init` descarga este kit por defecto. Con `--kit` o `STIBIOS_KIT` avisa si usas otra versión |
+
+El kit funciona por sí solo: no depende de `stibios-init` ni de otros repositorios.
 
 ## Desarrollo
 
