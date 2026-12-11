@@ -4,12 +4,35 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 
 ## [Sin publicar]
 
-### Añadido
-- `docs/EMPRESAS.md` y `docs/ENTERPRISE.md`: qué escribe el kit, qué conexiones externas puede configurar, cómo encaja con ISO/IEC 27001 y el ENS (sin ser una certificación) y recomendaciones para adoptarlo.
+## [0.2.0] - 2026-12-11
 
-### Cambiado
-- El README (en español y en inglés) empieza explicando el problema que resuelve, un inicio rápido con el resultado esperado y una tabla de compatibilidad con otras herramientas de IA.
-- Política de versiones y soporte, tabla de compatibilidad con `stibios-init` y descarga de sus binarios en el README.
+Un agente por ticket y verificadores, siguiendo la [guía de Anthropic sobre sistemas multiagente](https://claude.com/blog/building-multi-agent-systems-when-and-how-to-use-them). Repartir un mismo trabajo por puestos gasta de 3 a 10 veces más tokens y pierde contexto en cada traspaso.
+
+### Cambiado (incompatible)
+- El flujo de la base ya no reparte el ticket entre agentes: un solo agente hace spec, tests, código y documentación, y los verificadores revisan antes de la PR. Desaparece la regla "cada agente toca solo sus carpetas".
+- El núcleo instala solo el verificador `pr-reviewer`. Los agentes `backend`, `frontend` y `devops` pasan a ser agentes por área opcionales (`agentes_por_area: si`), para trabajo en paralelo con el contrato ya fijado.
+- `/spec` lo escribe el agente principal (antes, el agente `arquitecto`) y `/plan` y `/tasks` ya no asignan un agente a cada parte.
+- `templates/AGENTS.md`: la tabla "Equipo de agentes" pasa a "Agentes" (tipo, cuándo se usa, si escribe). Los `AGENTS.md` ya creados no se tocan.
+
+### Añadido
+- Sección "Cuándo usar subagentes" en la base: verificar, contexto que se ensucia, trabajo en paralelo independiente y herramientas muy distintas.
+- Comando `/documentar` (antes, el agente `documentacion`).
+- Clave `agentes_por_area` (`no` | `si`) en `stibios.config.yml`.
+- `doctor.sh` avisa de los agentes retirados (`arquitecto`, `documentacion`) y de los agentes por área que sobran; no son errores.
+- Las reglas de backend, frontend y devops que vivían en sus agentes pasan a la base y a los módulos, para que las aplique el agente principal.
+- `docs/EMPRESAS.md` y `docs/ENTERPRISE.md`: qué escribe el kit, qué conexiones externas puede configurar, cómo encaja con ISO/IEC 27001 y el ENS (sin ser una certificación) y recomendaciones para adoptarlo.
+- El README (en español y en inglés) empieza explicando el problema que resuelve, un inicio rápido con el resultado esperado, una tabla de compatibilidad con otras herramientas de IA, la política de versiones y soporte, y la compatibilidad con `stibios-init`.
+
+### Mejorado
+- `pr-reviewer` y `seguridad` son verificadores más estrictos: llegan con contexto limpio, deben ejecutar la suite completa antes de aprobar, buscan casos negativos y dicen qué comandos ejecutaron. `seguridad` puede usar `Bash` para leer el historial.
+
+### Eliminado
+- Agentes `arquitecto` y `documentacion`.
+
+### Migrar desde 0.1.0
+1. Ejecuta `install.sh` (o `sync-all.sh`) con la nueva versión: regenera `base.md` y los comandos. No borra agentes.
+2. Ejecuta `doctor.sh` y borra los agentes que marque como retirados o sobrantes, o pon `agentes_por_area: si` si quieres conservar `backend`, `frontend` y `devops`.
+3. Si quieres, actualiza la tabla de agentes de tu `AGENTS.md` copiando la de `templates/AGENTS.md`.
 
 ## [0.1.0] - 2026-12-04
 
@@ -36,5 +59,6 @@ Primera versión pública.
 ### Eliminado
 - Referencias a personas y proyectos concretos en las reglas y los agentes.
 
-[Sin publicar]: https://github.com/Estivbi/stibios-kit/compare/v0.1.0...HEAD
+[Sin publicar]: https://github.com/Estivbi/stibios-kit/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/Estivbi/stibios-kit/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/Estivbi/stibios-kit/releases/tag/v0.1.0

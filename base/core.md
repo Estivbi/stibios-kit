@@ -4,22 +4,34 @@ Este archivo lo **genera** `stibios-kit` en `.claude/stibios/base.md` a partir d
 
 ## Flujo SDD y TDD
 
-Todo ticket sigue: spec → test en rojo → código en verde → refactor → documentación → revisión.
+Todo ticket sigue: spec → test en rojo → código en verde → refactor → documentación → verificación.
 
-1. **Spec** (`arquitecto`): `docs/specs/<TICKET>.md` con contexto, alcance, fuera de alcance y criterios de aceptación en formato dado / cuando / entonces. Se aprueba antes de seguir.
-2. **Tests en rojo**: se escriben desde los criterios, nunca desde la implementación. Se comprueba que fallan por el motivo correcto y se commitean (`test(<TICKET>): ...`).
+**Un solo agente lleva el ticket de principio a fin.** Quien escribe la spec también escribe los tests, el código y la documentación, porque cada traspaso entre agentes pierde contexto y multiplica el gasto de tokens. Los pasos son fases del mismo trabajo, no puestos distintos.
+
+1. **Spec** (`/spec`): `docs/specs/<TICKET>.md` con contexto, alcance, fuera de alcance, contratos (datos, API, eventos) y criterios de aceptación en formato dado / cuando / entonces. Se aprueba antes de seguir.
+2. **Tests en rojo** (`/test`): se escriben desde los criterios, nunca desde la implementación. Se comprueba que fallan por el motivo correcto y se commitean (`test(<TICKET>): ...`).
 3. **Código en verde**: lo mínimo para que pasen (`feat(<TICKET>): ...`).
 4. **Refactor** con los tests en verde.
-5. **Documentación** (`documentacion`): `docs/tickets/<TICKET>-<nombre>.md`, ADRs nuevos y `docs/estado.md`.
-6. **Revisión** (`pr-reviewer` y, si procede, `seguridad`) antes de abrir la PR.
+5. **Documentación** (`/documentar`): `docs/tickets/<TICKET>-<nombre>.md`, ADRs nuevos y `docs/estado.md`.
+6. **Verificación** con contexto limpio: el subagente `pr-reviewer` (y `seguridad` si procede) revisa la rama contra la spec antes de abrir la PR. Solo informa; las correcciones las hace el agente principal.
 
-Un ticket está hecho cuando: cada criterio de la spec tiene test y pasa, el linter y los tipos están limpios, la documentación está al día y los revisores no tienen bloqueos. Nunca se salta, desactiva ni pone en cuarentena un test para conseguir el verde.
+Un ticket está hecho cuando: cada criterio de la spec tiene test y pasa, el linter y los tipos están limpios, la documentación está al día y los verificadores no tienen bloqueos. Nunca se salta, desactiva ni pone en cuarentena un test para conseguir el verde.
+
+## Cuándo usar subagentes
+
+Por defecto, no. Un subagente se justifica solo en estos casos:
+
+- **Verificar**: revisar la rama contra criterios concretos (`pr-reviewer`, `seguridad`). Necesitan poco contexto y lo aportan limpio.
+- **El contexto se ensucia**: una búsqueda o exploración amplia que genera mucho texto que luego no hace falta. El subagente devuelve solo la conclusión.
+- **Trabajo en paralelo independiente**: partes con una interfaz clara y el contrato ya fijado en la spec, que no comparten estado (por ejemplo, backend y frontend contra una API ya definida). Para eso existen los agentes por área (`agentes_por_area: si`).
+- **Herramientas muy distintas**: una tarea que necesita un conjunto de herramientas o MCP que estorbaría al agente principal.
+
+Nunca se reparte un mismo trabajo por fases (uno diseña, otro programa, otro prueba, otro documenta). Quien implementa una función escribe sus tests. Si dudas, empieza con un solo agente y añade subagentes cuando haya una razón concreta.
 
 ## Trabajo en paralelo
 
-- Cada agente toca solo las carpetas de las que es dueño; si necesita un cambio en otra, lo pide al agente dueño.
+- Si varios agentes o personas trabajan a la vez, cada uno lleva partes independientes y los contratos entre ellas (esquema de datos, OpenAPI, eventos) se fijan antes en la spec.
 - Commits pequeños y frecuentes; antes de empezar y de commitear, `git pull --ff-only`.
-- Los contratos entre agentes (esquema de datos, OpenAPI, eventos) se fijan primero en la spec y los fija el `arquitecto`.
 
 ## Ramas, commits y PRs
 
@@ -33,7 +45,10 @@ Un ticket está hecho cuando: cada criterio de la spec tiene test y pasa, el lin
 
 ## Calidad común
 
-Tipado estricto, linter y formateador del stack, sin código muerto, funciones pequeñas con un solo propósito, nombres claros en español para el dominio y en inglés para los términos técnicos habituales. Las capas y dependencias concretas las define el `AGENTS.md` del proyecto.
+Tipado estricto, linter y formateador del stack, sin código muerto, funciones pequeñas con un solo propósito, nombres claros en español para el dominio y en inglés para los términos técnicos habituales. Las capas y dependencias concretas las define el `AGENTS.md` del proyecto; la dependencia siempre va hacia dentro.
+
+- Migraciones de base de datos versionadas; nunca se modifica una ya mergeada.
+- Si un cambio afecta a un contrato (API, esquema, eventos), primero se actualiza la spec y después el código.
 
 ## Documentación
 

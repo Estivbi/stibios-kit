@@ -1,4 +1,4 @@
-# AGENTS.md — Contrato del equipo de agentes de {{PROYECTO}}
+# AGENTS.md — Contrato de trabajo de {{PROYECTO}}
 
 Fuente de verdad para los agentes y las personas que trabajan en este repositorio.
 
@@ -17,21 +17,19 @@ Tablero de tickets: {{JIRA_O_TRACKER}}. Decisiones de arquitectura en `docs/adr/
 - Base de datos: {{BBDD}}
 - Despliegue: {{DESPLIEGUE}}
 
-## Equipo de agentes
+## Agentes
 
-Los subagentes viven en `.claude/agents/<nombre>.md`.
+Un solo agente lleva cada ticket de principio a fin (spec, tests, código y documentación). Los subagentes viven en `.claude/agents/<nombre>.md` y solo se usan en los casos de "Cuándo usar subagentes" de la base.
 
-| Agente | Rol | Es dueño de | Puede escribir |
+| Agente | Tipo | Cuándo se usa | Escribe |
 |---|---|---|---|
-| arquitecto | Diseño, specs y ADRs | `docs/adr/`, `docs/specs/` | Solo documentación |
-| frontend | Interfaz | {{CARPETA_FRONT}} | Sí |
-| backend | API, modelos, migraciones | {{CARPETA_BACK}} | Sí |
-| seguridad | Revisión de seguridad | — | No (solo informa) |
-| devops | CI, contenedores, despliegue | `infra/`, `.github/` | Sí |
-| documentacion | Docs de ticket y estado | `docs/tickets/`, `docs/estado.md`, `README.md` | Solo documentación |
-| pr-reviewer | Revisión de la rama contra su spec | — | No (solo informa) |
+| pr-reviewer | Verificador | Antes de abrir la PR, con contexto limpio | No (solo informa) |
+| seguridad | Verificador | Antes de la PR si hay auth, datos, secretos o acciones externas | No (solo informa) |
+| backend | Por área (opcional) | Trabajo en paralelo sobre {{CARPETA_BACK}} con el contrato fijado | Sí |
+| frontend | Por área (opcional) | Trabajo en paralelo sobre {{CARPETA_FRONT}} con el contrato fijado | Sí |
+| devops | Por área (opcional) | Cambios de CI o infraestructura en paralelo (`infra/`, `.github/`) | Sí |
 
-Quita las filas que el proyecto no use. Los agentes `frontend`, `seguridad` y `devops` solo existen si su módulo está activo en `stibios.config.yml`.
+Quita las filas que el proyecto no use. `seguridad` existe si su módulo está activo; los agentes por área, solo con `agentes_por_area: si` en `stibios.config.yml`.
 
 ## Estructura del repositorio
 

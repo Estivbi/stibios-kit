@@ -6,7 +6,9 @@
 # - base.md: se genera siempre desde el núcleo + módulos activos (lo gestiona el kit).
 # - comandos: siempre se sobrescriben (los gestiona el kit).
 # - agentes: solo se copian los que faltan (el proyecto puede personalizarlos),
-#   salvo con --force-agents. Solo los del núcleo y de los módulos activos.
+#   salvo con --force-agents. Solo el verificador del núcleo, el de seguridad si su
+#   módulo está activo y, con `agentes_por_area: si`, los de backend/frontend/devops.
+#   Nunca se borran agentes del proyecto (doctor.sh avisa de los que sobran).
 # - AGENTS.md, CLAUDE.md, DESIGN.md: nunca se sobrescriben si ya existen.
 # - .mcp.json: se fusiona sin pisar lo que ya hubiera (Playwright con `ui`; Jira/Linear según `tracker`).
 # - STIBIOS_REGISTRO=<archivo> cambia dónde se registran los proyectos (por defecto, projects.txt del kit).
@@ -79,10 +81,8 @@ done
 cp "$KIT_DIR/scripts/backlog.sh" "$KIT_DIR/scripts/lib.sh" "$KIT_DIR/templates/ticket.md" "$DEST/.claude/stibios/"
 chmod +x "$DEST/.claude/stibios/backlog.sh"
 
-# 2. Agentes del núcleo y de los módulos activos (solo los que faltan)
-AGENTES="$AGENTES_NUCLEO"
-for m in ${CFG_MODULOS//,/ }; do AGENTES="$AGENTES $(agentes_de_modulo "$m")"; done
-for nombre in $AGENTES; do
+# 2. Agentes que corresponden a la configuración (solo los que faltan)
+for nombre in $(agentes_esperados); do
   origen="$KIT_DIR/agents/$nombre.md"
   target="$DEST/.claude/agents/$nombre.md"
   if [ ! -f "$target" ] || [ "$FORCE_AGENTS" -eq 1 ]; then

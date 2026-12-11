@@ -3,10 +3,15 @@
 # (o sync-all.sh) para regenerar .claude/stibios/base.md y los agentes.
 
 # Módulos opcionales, separados por comas. Vacío = solo el núcleo.
-#   ui         agente frontend, DESIGN.md, reglas de diseño, tests de interfaz y MCP de Playwright
-#   seguridad  agente seguridad y su regla de revisión
-#   devops     agente devops y su regla de CI
+#   ui         DESIGN.md, reglas de diseño, tests de interfaz y MCP de Playwright
+#   seguridad  verificador de seguridad y su regla de revisión
+#   devops     reglas de CI e infraestructura
 modulos: ui, seguridad, devops
+
+# Agentes por área (backend, frontend, devops): no | si
+# Por defecto un solo agente lleva cada ticket de principio a fin. Actívalo solo si
+# vas a trabajar en paralelo partes independientes con el contrato ya fijado.
+agentes_por_area: no
 
 # Dónde viven los tickets: none | jira | github | linear
 tracker: none

@@ -68,15 +68,21 @@ if [ -f "$DEST/.claude/stibios/base.md" ]; then
 fi
 
 # 6. Agentes y comandos
-AGENTES="$AGENTES_NUCLEO"
-for m in ${CFG_MODULOS//,/ }; do AGENTES="$AGENTES $(agentes_de_modulo "$m")"; done
-for a in $AGENTES; do
+ESPERADOS=" $(agentes_esperados) "
+for a in $ESPERADOS; do
   [ -f "$DEST/.claude/agents/$a.md" ] || fallo "falta el agente $a"
 done
-for m in $MODULOS_VALIDOS; do
-  modulo_activo "$m" && continue
-  a="$(agentes_de_modulo "$m")"
-  [ -f "$DEST/.claude/agents/$a.md" ] && aviso "el agente $a sigue en el proyecto pero el módulo $m está desactivado"
+for a in backend frontend devops seguridad; do
+  case "$ESPERADOS" in *" $a "*) continue ;; esac
+  [ -f "$DEST/.claude/agents/$a.md" ] || continue
+  if es_agente_por_area "$a" && [ "$CFG_AGENTES_AREA" != "si" ]; then
+    aviso "el agente $a sigue en el proyecto pero agentes_por_area no está activo (bórralo o pon agentes_por_area: si)"
+  else
+    aviso "el agente $a sigue en el proyecto pero su módulo está desactivado"
+  fi
+done
+for a in $AGENTES_RETIRADOS; do
+  [ -f "$DEST/.claude/agents/$a.md" ] && aviso "el agente $a ya no forma parte del kit (desde v0.2.0 el agente principal lleva el ticket entero); puedes borrarlo"
 done
 for c in "$KIT_DIR"/commands/*.md; do
   [ -f "$DEST/.claude/commands/$(basename "$c")" ] || fallo "falta el comando /$(basename "$c" .md)"
