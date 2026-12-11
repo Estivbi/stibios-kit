@@ -11,7 +11,7 @@ setup() { setup_proyecto; }
            .claude/commands/ticket.md .claude/commands/exportar.md; do
     [ -f "$PROY/$f" ]
   done
-  [ "$(ls "$PROY/.claude/agents" | wc -l)" -eq 7 ]
+  [ "$(ls "$PROY/.claude/agents" | tr '\n' ' ')" = "pr-reviewer.md seguridad.md " ]
   jq -e '.mcpServers.playwright' "$PROY/.mcp.json" >/dev/null
   [ -s "$PROY/.claude/stibios/.kit-version" ]
   grep -qxF "$PROY" "$STIBIOS_REGISTRO"
@@ -20,7 +20,7 @@ setup() { setup_proyecto; }
 @test "--modulos sin valor instala solo el nucleo" {
   run instalar --modulos ""
   [ "$status" -eq 0 ]
-  [ "$(ls "$PROY/.claude/agents" | tr '\n' ' ')" = "arquitecto.md backend.md documentacion.md pr-reviewer.md " ]
+  [ "$(ls "$PROY/.claude/agents" | tr '\n' ' ')" = "pr-reviewer.md " ]
   [ ! -f "$PROY/DESIGN.md" ]
   [ ! -f "$PROY/.mcp.json" ]
   ! grep -q 'Diseño y UI' "$PROY/.claude/stibios/base.md"
@@ -31,6 +31,21 @@ setup() { setup_proyecto; }
   [ -f "$PROY/.claude/agents/seguridad.md" ]
   [ ! -f "$PROY/.claude/agents/frontend.md" ]
   grep -q 'Revisión de seguridad' "$PROY/.claude/stibios/base.md"
+}
+
+@test "agentes_por_area: si instala backend y los agentes por área de los módulos activos" {
+  instalar >/dev/null
+  config agentes_por_area si
+  run instalar
+  [ "$status" -eq 0 ]
+  [ "$(ls "$PROY/.claude/agents" | tr '\n' ' ')" = "backend.md devops.md frontend.md pr-reviewer.md seguridad.md " ]
+}
+
+@test "agentes_por_area con valor no válido: error" {
+  printf 'agentes_por_area: quizas\n' > "$PROY/stibios.config.yml"
+  run instalar
+  [ "$status" -eq 1 ]
+  [[ "$output" == *"agentes_por_area: 'quizas'"* ]]
 }
 
 @test "la configuración existente no se sobrescribe y --modulos avisa" {
@@ -69,11 +84,11 @@ setup() { setup_proyecto; }
 
 @test "un agente editado a mano se conserva; --force-agents lo restaura" {
   instalar >/dev/null
-  echo "cambio local" >> "$PROY/.claude/agents/backend.md"
+  echo "cambio local" >> "$PROY/.claude/agents/pr-reviewer.md"
   instalar >/dev/null
-  grep -q 'cambio local' "$PROY/.claude/agents/backend.md"
+  grep -q 'cambio local' "$PROY/.claude/agents/pr-reviewer.md"
   instalar --force-agents >/dev/null
-  ! grep -q 'cambio local' "$PROY/.claude/agents/backend.md"
+  ! grep -q 'cambio local' "$PROY/.claude/agents/pr-reviewer.md"
 }
 
 @test "AGENTS.md, DESIGN.md y CLAUDE.md existentes no se tocan; se añaden los imports" {

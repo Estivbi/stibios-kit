@@ -50,6 +50,11 @@ setup() { KIT="$(cd "$BATS_TEST_DIRNAME/.." && pwd)"; }
   for a in $AGENTES_NUCLEO; do [ -f "$KIT/agents/$a.md" ]; done
 }
 
+@test "ningún agente ni comando reparte un mismo ticket por fases entre agentes" {
+  run grep -rnE 'arquitecto|agente responsable|agente dueño|qué agente implementa' "$KIT/agents" "$KIT/commands" "$KIT/base" "$KIT/templates"
+  [ "$status" -eq 1 ]
+}
+
 @test "VERSION es semver y el CHANGELOG la menciona" {
   v="$(tr -d '[:space:]' < "$KIT/VERSION")"
   [[ "$v" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]

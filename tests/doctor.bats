@@ -44,18 +44,38 @@ setup() { setup_proyecto; }
 
 @test "falta un agente: error" {
   instalar >/dev/null
-  rm "$PROY/.claude/agents/arquitecto.md"
+  rm "$PROY/.claude/agents/pr-reviewer.md"
   run doctor
   [ "$status" -eq 1 ]
-  [[ "$output" == *"falta el agente arquitecto"* ]]
+  [[ "$output" == *"falta el agente pr-reviewer"* ]]
+}
+
+@test "agentes retirados de un proyecto con v0.1.0: aviso, no error" {
+  instalar >/dev/null
+  touch "$PROY/.claude/agents/arquitecto.md" "$PROY/.claude/agents/documentacion.md"
+  run doctor
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"el agente arquitecto ya no forma parte del kit"* ]]
+  [[ "$output" == *"el agente documentacion ya no forma parte del kit"* ]]
+}
+
+@test "agentes por área sin agentes_por_area: aviso" {
+  instalar >/dev/null
+  touch "$PROY/.claude/agents/backend.md"
+  run doctor
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"el agente backend sigue en el proyecto pero agentes_por_area no está activo"* ]]
 }
 
 @test "agente de un módulo desactivado: aviso" {
   instalar >/dev/null
+  config agentes_por_area si
+  instalar >/dev/null
   config modulos devops
   instalar >/dev/null
   run doctor
-  [[ "$output" == *"el agente frontend sigue en el proyecto"* ]]
+  [[ "$output" == *"el agente frontend sigue en el proyecto pero su módulo está desactivado"* ]]
+  [[ "$output" == *"el agente seguridad sigue en el proyecto pero su módulo está desactivado"* ]]
 }
 
 @test ".mcp.json inválido: error; con @latest: aviso" {

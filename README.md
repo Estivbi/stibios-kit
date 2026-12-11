@@ -4,7 +4,7 @@
 
 [![CI](https://github.com/Estivbi/stibios-kit/actions/workflows/ci.yml/badge.svg)](https://github.com/Estivbi/stibios-kit/actions/workflows/ci.yml) [![Licencia: MIT](https://img.shields.io/badge/licencia-MIT-blue.svg)](LICENSE)
 
-**Una forma de trabajar con agentes de IA que se instala en cualquier repositorio en un minuto.** Reglas comunes, flujo spec → test → código, agentes con responsabilidades claras y tickets trazables, todo en archivos de texto versionados en tu propio repo.
+**Una forma de trabajar con agentes de IA que se instala en cualquier repositorio en un minuto.** Reglas comunes, flujo spec → test → código, un agente que lleva cada ticket entero con verificadores que lo revisan, y tickets trazables, todo en archivos de texto versionados en tu propio repo.
 
 ## Por qué
 
@@ -13,6 +13,7 @@ Cuando un equipo empieza a programar con IA, cada persona y cada proyecto acaba 
 stibios-kit propone una base común y abierta:
 
 - **Un contrato por proyecto** en `AGENTS.md`, el formato abierto que ya leen la mayoría de herramientas de IA para programar.
+- **Pocos agentes, bien usados**: un solo agente lleva el ticket de principio a fin y unos verificadores lo revisan con contexto limpio. Sin cadenas de agentes que se pasan el trabajo (ver [Cómo usa los agentes](#cómo-usa-los-agentes)).
 - **Un flujo con control humano**: primero la spec con criterios de aceptación, después los tests en rojo, después el código. Nada sale del repo (tickets, publicaciones) sin vista previa y aprobación.
 - **Trazabilidad**: cada cambio parte de un ticket, va en su rama y su PR, y deja documentación y ADRs en `docs/`.
 - **Todo en texto y en tu repo**: sin servicio propio, sin cuenta, sin telemetría. Lo que instala se revisa en un diff.
@@ -23,7 +24,7 @@ stibios-kit propone una base común y abierta:
 Requisitos: bash (en Windows, WSL), `git` y `jq`.
 
 ```bash
-git clone --branch v0.1.0 https://github.com/Estivbi/stibios-kit.git ~/stibios-kit
+git clone --branch v0.2.0 https://github.com/Estivbi/stibios-kit.git ~/stibios-kit
 cd tu-proyecto
 ~/stibios-kit/scripts/install.sh . --modulos seguridad   # añade ui y devops si los necesitas
 ~/stibios-kit/scripts/doctor.sh .                        # comprueba la instalación
@@ -36,8 +37,8 @@ stibios.config.yml        # tu configuración (módulos, tracker, ramas, políti
 AGENTS.md                 # el contrato del proyecto: rellena stack, estructura y comandos
 CLAUDE.md                 # importa AGENTS.md y la base para Claude Code
 .claude/stibios/base.md   # reglas comunes generadas por el kit (no se edita a mano)
-.claude/agents/           # arquitecto, backend, documentacion, pr-reviewer (+ módulos)
-.claude/commands/         # /ticket, /exportar, /spec, /plan, /tasks, /test
+.claude/agents/           # pr-reviewer (+ seguridad con su módulo)
+.claude/commands/         # /ticket, /exportar, /spec, /plan, /tasks, /test, /documentar
 ```
 
 Después rellena los `{{...}}` de `AGENTS.md` y pide a tu herramienta de IA tu primer ticket. Revisa el diff y haz commit. Fuera de tu proyecto, el kit solo anota su ruta en `projects.txt` (local, dentro del propio kit) para poder sincronizarlo después.
@@ -52,6 +53,16 @@ Después rellena los `{{...}}` de `AGENTS.md` y pide a tu herramienta de IA tu p
 
 Los scripts (`install.sh`, `doctor.sh`, `backlog.sh`) no dependen de ninguna herramienta de IA. El soporte nativo de más herramientas está en la hoja de ruta.
 
+## Cómo usa los agentes
+
+El kit sigue la [guía de Anthropic sobre sistemas multiagente](https://claude.com/blog/building-multi-agent-systems-when-and-how-to-use-them): repartir un mismo trabajo por puestos (uno diseña, otro programa, otro prueba, otro revisa) gasta de 3 a 10 veces más tokens y pierde contexto en cada traspaso. Por eso:
+
+- **Un solo agente lleva el ticket entero**: spec, tests, código y documentación. Quien escribe una función escribe sus tests.
+- **Verificadores con contexto limpio**: `pr-reviewer` (siempre) y `seguridad` (con su módulo) revisan la rama contra criterios concretos, ejecutan la suite completa y solo informan.
+- **Agentes por área opcionales**: `backend`, `frontend` y `devops` solo se instalan con `agentes_por_area: si`, para trabajar en paralelo partes independientes con el contrato ya fijado.
+
+La base generada incluye una sección "Cuándo usar subagentes" con los casos en que compensan. Si vienes de la `v0.1.0`, mira el [CHANGELOG](CHANGELOG.md).
+
 ## Para empresas
 
 El kit no envía datos a ningún sitio, no necesita cuentas y se puede usar desde un fork interno fijado a un tag. Qué hace exactamente, qué conexiones externas puede configurar y cómo encaja con ISO/IEC 27001 o el ENS está en [docs/EMPRESAS.md](docs/EMPRESAS.md). El kit **no es una certificación**: ayuda a dejar evidencias de un desarrollo controlado.
@@ -62,8 +73,8 @@ El kit no envía datos a ningún sitio, no necesita cuentas y se puede usar desd
 | Carpeta | Qué es | Al instalar |
 |---|---|---|
 | `base/` | `core.md` (SDD/TDD, ramas, commits, seguridad) y `modulos/` (`ui`, `seguridad`, `devops`) | Se **genera** `.claude/stibios/base.md` según la configuración; se regenera en cada sync |
-| `agents/` | Agentes genéricos. Núcleo: arquitecto, backend, documentacion, pr-reviewer. Por módulo: frontend (`ui`), seguridad, devops | Solo se copian los que faltan y los de módulos activos |
-| `commands/` | `/ticket`, `/exportar`, `/spec`, `/plan`, `/tasks`, `/test` | Se sobrescriben en cada sync |
+| `agents/` | Verificadores: `pr-reviewer` (núcleo) y `seguridad` (módulo). Por área, opcionales: `backend`, `frontend` (`ui`), `devops` | Solo se copian los que faltan y los que corresponden a la configuración |
+| `commands/` | `/ticket`, `/exportar`, `/spec`, `/plan`, `/tasks`, `/test`, `/documentar` | Se sobrescriben en cada sync |
 | `templates/` | `stibios.config.yml`, `AGENTS.md`, `CLAUDE.md`, `DESIGN.md` (solo con `ui`) | Solo si no existen |
 | `mcp/` | `ui.mcp.json` (Playwright, módulo `ui`), `jira.mcp.json` y `linear.mcp.json` (según `tracker`) y `refero.mcp.json` (opcional, plan Pro) | Se fusiona con `.mcp.json` sin pisar |
 | `scripts/` | `install.sh`, `sync-all.sh`, `doctor.sh`, `skills.sh`, `backlog.sh` (se copia a `.claude/stibios/`) | — |
@@ -77,7 +88,7 @@ El kit no envía datos a ningún sitio, no necesita cuentas y se puede usar desd
 ## Instalación del kit (detalle)
 
 ```bash
-git clone --branch v0.1.0 https://github.com/Estivbi/stibios-kit.git   # versión fija; sin --branch, la última
+git clone --branch v0.2.0 https://github.com/Estivbi/stibios-kit.git   # versión fija; sin --branch, la última
 export STIBIOS_KIT="$PWD/stibios-kit"   # añádelo a tu shell para reutilizarlo
 ```
 
@@ -107,15 +118,16 @@ rama_principal: main
 formato_rama: "{ticket}/{descripcion}"
 firmas: prohibir                 # prohibir | permitir
 quien_abre_pr: persona           # persona | agente
+agentes_por_area: no             # no | si (backend, frontend, devops para trabajo en paralelo)
 ```
 
 | Módulo | Añade |
 |---|---|
-| `ui` | Agente `frontend`, `DESIGN.md`, reglas de diseño y de tests de interfaz, MCP de Playwright |
-| `seguridad` | Agente `seguridad` y su regla de revisión antes de la PR |
-| `devops` | Agente `devops` y su regla de CI |
+| `ui` | `DESIGN.md`, reglas de diseño y de tests de interfaz, MCP de Playwright (y el agente `frontend` con `agentes_por_area: si`) |
+| `seguridad` | Verificador `seguridad` y su regla de revisión antes de la PR |
+| `devops` | Reglas de CI e infraestructura (y el agente `devops` con `agentes_por_area: si`) |
 
-Tras editar la configuración, ejecuta `install.sh` otra vez: regenera `base.md` y copia los agentes de los módulos nuevos. Un proyecto sin interfaz: `install.sh . --modulos seguridad,devops`.
+Tras editar la configuración, ejecuta `install.sh` otra vez: regenera `base.md` y copia los agentes que falten. Un proyecto sin interfaz: `install.sh . --modulos seguridad,devops`.
 
 ## Tickets y backlog (Jira, GitHub, Linear)
 
@@ -190,7 +202,8 @@ Mientras el kit esté en `0.x`, una versión menor (`0.2.0`) puede traer cambios
 
 | stibios-kit | stibios-init | Notas |
 |---|---|---|
-| `v0.1.0` | `v0.2.0` | `stibios-init` descarga este kit por defecto. Con `--kit` o `STIBIOS_KIT` avisa si usas otra versión |
+| `v0.2.0` | `v0.2.0` con `--kit-ref v0.2.0` | Un agente por ticket y verificadores. `stibios-init` solo ejecuta los scripts del kit, así que funciona igual |
+| `v0.1.0` | `v0.2.0` | Versión que `stibios-init v0.2.0` descarga por defecto. Con `--kit` o `STIBIOS_KIT` avisa si usas otra versión |
 
 El kit funciona por sí solo: no depende de `stibios-init` ni de otros repositorios.
 

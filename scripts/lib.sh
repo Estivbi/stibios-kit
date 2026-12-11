@@ -7,14 +7,35 @@ shopt -u patsub_replacement 2>/dev/null || true
 
 MODULOS_VALIDOS="ui seguridad devops"
 # shellcheck disable=SC2034  # lo usan install.sh y doctor.sh
-AGENTES_NUCLEO="arquitecto backend documentacion pr-reviewer"
+# Núcleo: un solo agente lleva el ticket; el verificador revisa con contexto limpio.
+AGENTES_NUCLEO="pr-reviewer"
+# Agentes de versiones anteriores que ya no instala el kit (doctor avisa si siguen).
+# shellcheck disable=SC2034  # lo usa doctor.sh
+AGENTES_RETIRADOS="arquitecto documentacion"
 
+# agentes_de_modulo <módulo>: agente que aporta el módulo. El de seguridad es un
+# verificador y se instala siempre con su módulo; frontend y devops son agentes por
+# área y solo se instalan con `agentes_por_area: si`.
 agentes_de_modulo() {
   case "$1" in
     ui) echo "frontend" ;;
     seguridad) echo "seguridad" ;;
     devops) echo "devops" ;;
   esac
+}
+
+es_agente_por_area() { case "$1" in backend|frontend|devops) return 0 ;; esac; return 1; }
+
+# agentes_esperados: lista de agentes que corresponden a la configuración cargada.
+agentes_esperados() {
+  local lista="$AGENTES_NUCLEO" m a
+  [ "$CFG_AGENTES_AREA" = "si" ] && lista="$lista backend"
+  for m in ${CFG_MODULOS//,/ }; do
+    a="$(agentes_de_modulo "$m")"
+    if es_agente_por_area "$a" && [ "$CFG_AGENTES_AREA" != "si" ]; then continue; fi
+    lista="$lista $a"
+  done
+  printf '%s' "$lista"
 }
 
 # cfg_get <archivo> <clave> <defecto>: lee `clave: valor` de un YAML plano.
@@ -39,6 +60,7 @@ cargar_config() { # <archivo>
   CFG_FORMATO_RAMA="$(cfg_get "$f" formato_rama "{ticket}/{descripcion}")"
   CFG_FIRMAS="$(cfg_get "$f" firmas prohibir)"
   CFG_PR="$(cfg_get "$f" quien_abre_pr persona)"
+  CFG_AGENTES_AREA="$(cfg_get "$f" agentes_por_area no)"
 }
 
 # Imprime un error por línea y devuelve 1 si la configuración cargada no es válida.
@@ -55,6 +77,7 @@ validar_config() {
   case "$CFG_FORMATO_RAMA" in *"{ticket}"*"{descripcion}"*) ;; *) err "formato_rama: debe contener {ticket} y {descripcion}, en ese orden" ;; esac
   case "$CFG_FIRMAS" in prohibir|permitir) ;; *) err "firmas: '$CFG_FIRMAS' no válido (prohibir | permitir)" ;; esac
   case "$CFG_PR" in persona|agente) ;; *) err "quien_abre_pr: '$CFG_PR' no válido (persona | agente)" ;; esac
+  case "$CFG_AGENTES_AREA" in si|no) ;; *) err "agentes_por_area: '$CFG_AGENTES_AREA' no válido (si | no)" ;; esac
   [ "$errores" -eq 0 ]
 }
 

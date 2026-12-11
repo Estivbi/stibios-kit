@@ -28,7 +28,11 @@ A new project can be created with specific modules from the start: `install.sh <
 
 When you **remove** a module, the kit deletes nothing: its agent stays in `.claude/agents/` and `doctor.sh` warns that it is left over. Delete it by hand if you do not want it.
 
-The **core** (`arquitecto`, `backend`, `documentacion`, `pr-reviewer`) is always installed. If you delete one, `doctor.sh` reports an error and the next `install.sh` recreates it. If your project does not need it, just ignore it: it does no harm, but it cannot be switched off.
+The **core** is just the `pr-reviewer` verifier, which is always installed. If you delete it, `doctor.sh` reports an error and the next `install.sh` recreates it. The rest of the work is done by the main agent (see "Cuándo usar subagentes", when to use subagents, in the base).
+
+**Area agents** (`backend`, `frontend` with `ui`, `devops` with `devops`) are installed only with `agentes_por_area: si` in `stibios.config.yml`. Turn it on if you will work in parallel on independent parts with the contract already fixed in the spec.
+
+**Coming from v0.1.0**: the kit no longer installs `arquitecto` or `documentacion` (they are now the `/spec` and `/documentar` commands, run by the main agent). `install.sh` deletes nothing in your project; `doctor.sh` warns about leftover agents so you can delete them when you like.
 
 ## 2. Adding your own agent
 
@@ -47,14 +51,14 @@ You are the data agent. Common rules: `AGENTS.md` and `.claude/stibios/base.md`;
 ```
 
 - `name` matches the file name; `description` is what Claude Code reads to decide when to use the agent; `tools` limits what it can do (an agent that only reports gets `Read, Grep, Glob`).
-- Add a row to the "Equipo de agentes" (agent team) table in your `AGENTS.md` with its role, what it owns and whether it can write.
+- Add a row to the "Agentes" (agents) table in your `AGENTS.md` with its type, when it is used and whether it can write. Before creating it, check that it fits "Cuándo usar subagentes": an agent that only does one phase of work another agent is doing (designing, testing, documenting) usually costs more than leaving it to the main agent.
 - The kit never touches this file, and `doctor.sh` does not treat it as an error.
 
 To adapt one of the kit's agents, edit it in `.claude/agents/`; `install.sh` will not overwrite it. With `--force-agents`, **all** of the kit's agents are overwritten with their original version (your own agents with other names are left alone), so commit first.
 
 ## 3. Adding your own commands
 
-Create `.claude/commands/<name>.md`. If the name does not match one of the kit's, it is kept. Do not edit the kit's commands (`/ticket`, `/exportar`, `/spec`, `/plan`, `/tasks`, `/test`): the next sync overwrites them. To change them for all your projects, edit them in the kit repository.
+Create `.claude/commands/<name>.md`. If the name does not match one of the kit's, it is kept. Do not edit the kit's commands (`/ticket`, `/exportar`, `/spec`, `/plan`, `/tasks`, `/test`, `/documentar`): the next sync overwrites them. To change them for all your projects, edit them in the kit repository.
 
 ## 4. Project-specific rules
 

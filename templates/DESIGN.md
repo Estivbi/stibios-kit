@@ -1,6 +1,6 @@
 # DESIGN.md — {{PROYECTO}}
 
-Fuente de verdad visual. El agente `frontend` la lee antes de tocar interfaz. Nada de valores a mano fuera de estos tokens.
+Fuente de verdad visual. Se lee antes de tocar interfaz. Nada de valores a mano fuera de estos tokens.
 
 ## Dirección
 
