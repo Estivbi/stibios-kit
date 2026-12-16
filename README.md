@@ -33,25 +33,32 @@ cd tu-proyecto
 Resultado en tu proyecto:
 
 ```
-stibios.config.yml        # tu configuración (módulos, tracker, ramas, política de firmas)
-AGENTS.md                 # el contrato del proyecto: rellena stack, estructura y comandos
-CLAUDE.md                 # importa AGENTS.md y la base para Claude Code
-.claude/stibios/base.md   # reglas comunes generadas por el kit (no se edita a mano)
-.claude/agents/           # pr-reviewer (+ seguridad con su módulo)
-.claude/commands/         # /ticket, /exportar, /spec, /plan, /tasks, /test, /documentar
+stibios.config.yml              # tu configuración (módulos, tracker, ramas, política de firmas)
+AGENTS.md                       # el contrato del proyecto, para todas las herramientas: rellena stack, estructura y comandos
+CLAUDE.md                       # Claude Code: importa AGENTS.md y la base
+.agents/rules/stibios-base.md   # reglas comunes generadas por el kit (no se edita a mano)
+.agents/skills/                 # skills del flujo y verificadores (Codex, Antigravity y otras)
+.agents/stibios/                # herramientas del backlog y versión del kit instalada
+.claude/skills/                 # skills del flujo para Claude Code
+.claude/agents/                 # subagentes de Claude Code: pr-reviewer (+ seguridad con su módulo)
 ```
+
+Skills del flujo: `ticket`, `exportar`, `spec`, `planificar`, `tareas`, `test` y `documentar`. En Claude Code se invocan con `/spec`, en Codex con `$spec` y en Antigravity con `/spec`.
 
 Después rellena los `{{...}}` de `AGENTS.md` y pide a tu herramienta de IA tu primer ticket. Revisa el diff y haz commit. Fuera de tu proyecto, el kit solo anota su ruta en `projects.txt` (local, dentro del propio kit) para poder sincronizarlo después.
 
 ## Compatibilidad
 
-| Herramienta | Reglas y flujo (`AGENTS.md` + `base.md`) | Agentes y comandos | Notas |
-|---|---|---|---|
-| Claude Code | Sí | Sí | Soporte completo: lee `CLAUDE.md`, que importa ambos archivos |
-| Codex, Cursor, GitHub Copilot y otras que leen `AGENTS.md` | Sí | No | `AGENTS.md` remite a `.claude/stibios/base.md`; los agentes y comandos son de Claude Code |
-| Herramientas que solo leen su propio archivo (por ejemplo Gemini CLI con `GEMINI.md`) | Configurándolas para leer `AGENTS.md` | No | Consulta la documentación de cada herramienta |
+El kit tiene una sola fuente, neutra, y adaptadores finos para cada herramienta: `AGENTS.md` (el [formato abierto](https://agents.md) que leen casi todas), la base en `.agents/rules/` y las skills en el [formato abierto Agent Skills](https://agentskills.io) (`SKILL.md`).
 
-Los scripts (`install.sh`, `doctor.sh`, `backlog.sh`) no dependen de ninguna herramienta de IA. El soporte nativo de más herramientas está en la hoja de ruta.
+| Herramienta | Contrato y reglas | Skills del flujo | Verificadores | Cómo lo lee |
+|---|---|---|---|---|
+| Claude Code | Sí | Sí (`/spec`) | Subagentes | `CLAUDE.md` importa `AGENTS.md` y la base; skills en `.claude/skills/`, subagentes en `.claude/agents/` |
+| Codex (OpenAI, también en la app de ChatGPT) | Sí | Sí (`$spec`) | Skills | Lee `AGENTS.md`, que manda leer la base; skills en `.agents/skills/` |
+| Antigravity (Google) | Sí | Sí (`/spec`) | Skills | Lee `AGENTS.md` y carga la base como regla siempre activa; skills en `.agents/skills/` |
+| Cursor, GitHub Copilot y otras que leen `AGENTS.md` | Sí | Según la herramienta | Según la herramienta | `AGENTS.md` remite a la base y a las skills; si la herramienta no carga skills, el agente abre el `SKILL.md` |
+
+Los servidores MCP (`.mcp.json`) se configuran para Claude Code; en Codex y Antigravity se añaden en su propia configuración. Los scripts (`install.sh`, `doctor.sh`, `backlog.sh`) no dependen de ninguna herramienta de IA.
 
 ## Cómo usa los agentes
 
@@ -72,18 +79,18 @@ El kit no envía datos a ningún sitio, no necesita cuentas y se puede usar desd
 
 | Carpeta | Qué es | Al instalar |
 |---|---|---|
-| `base/` | `core.md` (SDD/TDD, ramas, commits, seguridad) y `modulos/` (`ui`, `seguridad`, `devops`) | Se **genera** `.claude/stibios/base.md` según la configuración; se regenera en cada sync |
-| `agents/` | Verificadores: `pr-reviewer` (núcleo) y `seguridad` (módulo). Por área, opcionales: `backend`, `frontend` (`ui`), `devops` | Solo se copian los que faltan y los que corresponden a la configuración |
-| `commands/` | `/ticket`, `/exportar`, `/spec`, `/plan`, `/tasks`, `/test`, `/documentar` | Se sobrescriben en cada sync |
+| `base/` | `core.md` (SDD/TDD, ramas, commits, seguridad) y `modulos/` (`ui`, `seguridad`, `devops`) | Se **genera** `.agents/rules/stibios-base.md` según la configuración; se regenera en cada sync |
+| `agents/` | Verificadores: `pr-reviewer` (núcleo) y `seguridad` (módulo). Por área, opcionales: `backend`, `frontend` (`ui`), `devops` | Subagentes de Claude Code: solo se copian los que faltan. Los verificadores se generan también como skill en `.agents/skills/` |
+| `skills/` | `ticket`, `exportar`, `spec`, `planificar`, `tareas`, `test`, `documentar` | Se copian a `.agents/skills/` y `.claude/skills/` y se sobrescriben en cada sync |
 | `templates/` | `stibios.config.yml`, `AGENTS.md`, `CLAUDE.md`, `DESIGN.md` (solo con `ui`) | Solo si no existen |
 | `mcp/` | `ui.mcp.json` (Playwright, módulo `ui`), `jira.mcp.json` y `linear.mcp.json` (según `tracker`) y `refero.mcp.json` (opcional, plan Pro) | Se fusiona con `.mcp.json` sin pisar |
-| `scripts/` | `install.sh`, `sync-all.sh`, `doctor.sh`, `skills.sh`, `backlog.sh` (se copia a `.claude/stibios/`) | — |
+| `scripts/` | `install.sh`, `sync-all.sh`, `doctor.sh`, `skills.sh`, `backlog.sh` (se copia a `.agents/stibios/`) | — |
 
 ## Requisitos
 
 - Bash (en Windows, usa WSL), `git` y `jq` (para fusionar `.mcp.json`).
 - Node.js (`npx`) para el MCP de Playwright y para `skills.sh`.
-- [Claude Code](https://claude.com/claude-code). `AGENTS.md` es un formato que leen también otras herramientas, pero `agents/` y `commands/` son específicos de Claude Code.
+- Una herramienta de IA para programar: [Claude Code](https://claude.com/claude-code), [Codex](https://developers.openai.com/codex), [Antigravity](https://antigravity.google) u otra que lea `AGENTS.md` (ver [Compatibilidad](#compatibilidad)).
 
 ## Instalación del kit (detalle)
 
@@ -133,11 +140,11 @@ Tras editar la configuración, ejecuta `install.sh` otra vez: regenera `base.md`
 
 Los tickets se redactan primero en el repo, en `docs/backlog/<ID>.md`, con un formato independiente del tracker, y después se exportan si se quiere.
 
-| Comando | Qué hace |
+| Skill | Qué hace |
 |---|---|
-| `/ticket <idea>` | Propone épica e historias, espera confirmación y crea los archivos con criterios dado / cuando / entonces |
-| `/exportar <ID… \| listos>` | Valida, **muestra una vista previa, espera aprobación** y crea los tickets en el tracker. Registra la clave y la URL en cada archivo |
-| `/spec`, `/tasks` | Parten del ticket del backlog; `/tasks` guarda su checklist en `docs/specs/<ID>-tareas.md` |
+| `ticket <idea>` | Propone épica e historias, espera confirmación y crea los archivos con criterios dado / cuando / entonces |
+| `exportar <ID… \| listos>` | Valida, **muestra una vista previa, espera aprobación** y crea los tickets en el tracker. Registra la clave y la URL en cada archivo. Solo se usa si la pides |
+| `spec`, `tareas` | Parten del ticket del backlog; `tareas` guarda su checklist en `docs/specs/<ID>-tareas.md` |
 
 Cada ticket es un Markdown con front-matter (`id`, `titulo`, `tipo`, `prioridad`, `estimacion`, `padre`, `dependencias`, `etiquetas`, `estado`, `externo`, `url`). Estados: `borrador` → `listo` → `exportado`.
 
@@ -148,7 +155,7 @@ Cada ticket es un Markdown con front-matter (`id`, `titulo`, `tipo`, `prioridad`
 | `github` | Issues con la CLI `gh` | `gh auth login` |
 | `linear` | MCP de Linear, o CSV | Igual que Jira |
 
-Mapeo con Jira: `epica`→Epic, `historia`→Story, `tarea`→Task, `bug`→Bug, `subtarea`→Sub-task; `alta/media/baja`→High/Medium/Low. Sin MCP: `bash .claude/stibios/backlog.sh csv jira > jira.csv` y se importa desde Jira (revisa el mapeo de columnas). `backlog.sh validar` comprueba formato, padres, dependencias y criterios; `doctor.sh` lo ejecuta. Nada se crea fuera del repo sin tu aprobación.
+Mapeo con Jira: `epica`→Epic, `historia`→Story, `tarea`→Task, `bug`→Bug, `subtarea`→Sub-task; `alta/media/baja`→High/Medium/Low. Sin MCP: `bash .agents/stibios/backlog.sh csv jira > jira.csv` y se importa desde Jira (revisa el mapeo de columnas). `backlog.sh validar` comprueba formato, padres, dependencias y criterios; `doctor.sh` lo ejecuta. Nada se crea fuera del repo sin tu aprobación.
 
 ## Proyecto nuevo
 
@@ -174,7 +181,7 @@ No pisa `AGENTS.md`, `CLAUDE.md` ni `DESIGN.md`. Añade los imports que falten a
 
 ## Cambiar la forma de trabajar
 
-1. Edita `base/core.md`, un módulo de `base/modulos/`, un agente o un comando en este repo y haz commit.
+1. Edita `base/core.md`, un módulo de `base/modulos/`, un agente o una skill en este repo y haz commit.
 2. `scripts/sync-all.sh` lo propaga a todos los proyectos registrados en `projects.txt`.
 3. En cada proyecto, revisa el diff y commitea (`chore(kit): actualizar base de Stibios`).
 
@@ -191,12 +198,12 @@ No pisa `AGENTS.md`, `CLAUDE.md` ni `DESIGN.md`. Añade los imports que falten a
 - Lo específico de un proyecto vive en su `AGENTS.md`, nunca en el kit.
 - Sin secretos en este repo.
 - Los agentes del kit son genéricos; si un proyecto necesita uno distinto, se edita en el proyecto y `install.sh` ya no lo pisa (salvo `--force-agents`).
-- Para elegir módulos, añadir agentes o comandos propios y saber qué se sobrescribe, mira [docs/PERSONALIZAR.md](docs/PERSONALIZAR.md).
+- Para elegir módulos, añadir agentes o skills propias y saber qué se sobrescribe, mira [docs/PERSONALIZAR.md](docs/PERSONALIZAR.md).
 - Las dependencias externas (MCP, skills) se fijan a una versión concreta cuando es posible.
 
 ## Versiones
 
-El kit sigue [SemVer](https://semver.org/lang/es/) y cada versión es un tag (`vX.Y.Z`); los cambios están en el [CHANGELOG](CHANGELOG.md). Cada proyecto guarda la versión instalada en `.claude/stibios/.kit-version` y `doctor.sh` avisa si difiere de la del kit.
+El kit sigue [SemVer](https://semver.org/lang/es/) y cada versión es un tag (`vX.Y.Z`); los cambios están en el [CHANGELOG](CHANGELOG.md). Cada proyecto guarda la versión instalada en `.agents/stibios/.kit-version` y `doctor.sh` avisa si difiere de la del kit.
 
 Mientras el kit esté en `0.x`, una versión menor (`0.2.0`) puede traer cambios incompatibles, siempre explicados en el CHANGELOG; las versiones de parche (`0.1.1`) solo corrigen errores. Se da soporte a la última versión publicada: los arreglos no se llevan a versiones anteriores. Para un uso estable, fija un tag (`git clone --branch vX.Y.Z`) en lugar de `main`.
 

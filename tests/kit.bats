@@ -12,10 +12,19 @@ setup() { KIT="$(cd "$BATS_TEST_DIRNAME/.." && pwd)"; }
   done
 }
 
-@test "cada comando tiene description" {
-  for f in "$KIT"/commands/*.md; do
-    grep -q '^description: .\+' "$f"
+@test "cada skill tiene name igual a su carpeta y description sin < ni >" {
+  for d in "$KIT"/skills/*/; do
+    n="$(basename "$d")"
+    [[ "$n" =~ ^[a-z0-9-]+$ ]]
+    grep -qx "name: $n" "$d/SKILL.md"
+    grep -q '^description: [^<>]\+$' "$d/SKILL.md"
   done
+}
+
+@test "ninguna skill usa \$1, \$2... (en Claude Code son 0-based) ni choca con comandos de las herramientas" {
+  run grep -rnE '\$[0-9]' "$KIT/skills"
+  [ "$status" -eq 1 ]
+  for n in plan tasks help init review compact; do [ ! -d "$KIT/skills/$n" ]; done
 }
 
 @test "todos los JSON de mcp/ son válidos y ninguno usa @latest" {
@@ -51,7 +60,7 @@ setup() { KIT="$(cd "$BATS_TEST_DIRNAME/.." && pwd)"; }
 }
 
 @test "ningún agente ni comando reparte un mismo ticket por fases entre agentes" {
-  run grep -rnE 'arquitecto|agente responsable|agente dueño|qué agente implementa' "$KIT/agents" "$KIT/commands" "$KIT/base" "$KIT/templates"
+  run grep -rnE 'arquitecto|agente responsable|agente dueño|qué agente implementa' "$KIT/agents" "$KIT/skills" "$KIT/base" "$KIT/templates"
   [ "$status" -eq 1 ]
 }
 

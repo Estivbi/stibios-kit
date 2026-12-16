@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Gestiona el backlog de tickets de un proyecto (docs/backlog/*.md).
-# Se ejecuta desde la raíz del proyecto: bash .claude/stibios/backlog.sh <comando>
+# Se ejecuta desde la raíz del proyecto: bash .agents/stibios/backlog.sh <comando>
 #
 #   listar                          tabla de tickets
 #   nuevo <título> [tipo] [prior.]  crea docs/backlog/<ID>.md desde la plantilla (imprime la ruta)

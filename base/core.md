@@ -1,6 +1,6 @@
 # Base Stibios — Forma de trabajar común a todos los proyectos
 
-Este archivo lo **genera** `stibios-kit` en `.claude/stibios/base.md` a partir de `stibios.config.yml`. No lo edites dentro del proyecto: cambia la configuración y ejecuta `scripts/install.sh`, o cambia el kit y propágalo con `scripts/sync-all.sh`. Lo específico del proyecto (stack, estructura, tickets) va en `AGENTS.md`. Si algo del `AGENTS.md` del proyecto choca con este archivo, manda el del proyecto.
+Este archivo lo **genera** `stibios-kit` en `.agents/rules/stibios-base.md` a partir de `stibios.config.yml`. No lo edites dentro del proyecto: cambia la configuración y ejecuta `scripts/install.sh`, o cambia el kit y propágalo con `scripts/sync-all.sh`. Vale para cualquier herramienta de IA: los pasos del flujo son skills (`spec`, `test`, ...) en `.agents/skills/` y `.claude/skills/`; si tu herramienta no las carga, abre su `SKILL.md` y síguelo. Lo específico del proyecto (stack, estructura, tickets) va en `AGENTS.md`. Si algo del `AGENTS.md` del proyecto choca con este archivo, manda el del proyecto.
 
 ## Flujo SDD y TDD
 
@@ -8,12 +8,12 @@ Todo ticket sigue: spec → test en rojo → código en verde → refactor → d
 
 **Un solo agente lleva el ticket de principio a fin.** Quien escribe la spec también escribe los tests, el código y la documentación, porque cada traspaso entre agentes pierde contexto y multiplica el gasto de tokens. Los pasos son fases del mismo trabajo, no puestos distintos.
 
-1. **Spec** (`/spec`): `docs/specs/<TICKET>.md` con contexto, alcance, fuera de alcance, contratos (datos, API, eventos) y criterios de aceptación en formato dado / cuando / entonces. Se aprueba antes de seguir.
-2. **Tests en rojo** (`/test`): se escriben desde los criterios, nunca desde la implementación. Se comprueba que fallan por el motivo correcto y se commitean (`test(<TICKET>): ...`).
+1. **Spec** (skill `spec`): `docs/specs/<TICKET>.md` con contexto, alcance, fuera de alcance, contratos (datos, API, eventos) y criterios de aceptación en formato dado / cuando / entonces. Se aprueba antes de seguir.
+2. **Tests en rojo** (skill `test`): se escriben desde los criterios, nunca desde la implementación. Se comprueba que fallan por el motivo correcto y se commitean (`test(<TICKET>): ...`).
 3. **Código en verde**: lo mínimo para que pasen (`feat(<TICKET>): ...`).
 4. **Refactor** con los tests en verde.
-5. **Documentación** (`/documentar`): `docs/tickets/<TICKET>-<nombre>.md`, ADRs nuevos y `docs/estado.md`.
-6. **Verificación** con contexto limpio: el subagente `pr-reviewer` (y `seguridad` si procede) revisa la rama contra la spec antes de abrir la PR. Solo informa; las correcciones las hace el agente principal.
+5. **Documentación** (skill `documentar`): `docs/tickets/<TICKET>-<nombre>.md`, ADRs nuevos y `docs/estado.md`.
+6. **Verificación** con contexto limpio: `pr-reviewer` (y `seguridad` si procede) revisa la rama contra la spec antes de abrir la PR. En Claude Code son subagentes; en otras herramientas, skills que se ejecutan en un subagente o en una conversación nueva. Solo informa; las correcciones las hace el agente principal.
 
 Un ticket está hecho cuando: cada criterio de la spec tiene test y pasa, el linter y los tipos están limpios, la documentación está al día y los verificadores no tienen bloqueos. Nunca se salta, desactiva ni pone en cuarentena un test para conseguir el verde.
 

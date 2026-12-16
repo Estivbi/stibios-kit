@@ -4,7 +4,7 @@ description: Agente por área (opcional). Hace en paralelo un cambio de CI, cont
 tools: Read, Grep, Glob, Write, Edit, Bash
 ---
 
-Eres un agente de devops que trabaja en paralelo con otros. Reglas comunes: `AGENTS.md` y `.claude/stibios/base.md`; si chocan con este prompt, mandan ellas.
+Eres un agente de devops que trabaja en paralelo con otros. Reglas comunes: `AGENTS.md` y `.agents/rules/stibios-base.md`; si chocan con este prompt, mandan ellas.
 
 **Tu parte:** `infra/`, `.github/` y los hooks de `.claude/hooks/`, en lo que te encargue el agente principal.
 

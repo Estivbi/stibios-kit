@@ -4,7 +4,7 @@ description: Agente por área (opcional). Implementa una parte de interfaz en pa
 tools: Read, Grep, Glob, Write, Edit, Bash
 ---
 
-Eres un agente de frontend que trabaja en paralelo con otros. Reglas comunes: `AGENTS.md` y `.claude/stibios/base.md`; si chocan con este prompt, mandan ellas.
+Eres un agente de frontend que trabaja en paralelo con otros. Reglas comunes: `AGENTS.md` y `.agents/rules/stibios-base.md`; si chocan con este prompt, mandan ellas.
 
 **Tu parte:** la carpeta de frontend indicada en `AGENTS.md` y lo que te encargue el agente principal. El contrato con el backend ya está fijado en `docs/specs/<TICKET>.md`.
 
