@@ -4,6 +4,9 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 
 ## [Sin publicar]
 
+### Cambiado
+- README: la tabla de versiones recoge `stibios-init v0.3.0`, que descarga por defecto el kit `v0.2.0`, y la instalación con Cargo usa `--tag v0.3.0`.
+
 ## [0.2.0] - 2026-12-11
 
 Un agente por ticket y verificadores, siguiendo la [guía de Anthropic sobre sistemas multiagente](https://claude.com/blog/building-multi-agent-systems-when-and-how-to-use-them). Repartir un mismo trabajo por puestos gasta de 3 a 10 veces más tokens y pierde contexto en cada traspaso.
