@@ -7,14 +7,66 @@ setup() { setup_proyecto; }
   run instalar
   [ "$status" -eq 0 ]
   for f in stibios.config.yml AGENTS.md CLAUDE.md DESIGN.md .mcp.json \
-           .claude/stibios/base.md .claude/stibios/backlog.sh .claude/stibios/lib.sh .claude/stibios/ticket.md \
-           .claude/commands/ticket.md .claude/commands/exportar.md; do
+           .agents/rules/stibios-base.md .agents/stibios/backlog.sh .agents/stibios/lib.sh .agents/stibios/ticket.md \
+           .agents/skills/ticket/SKILL.md .claude/skills/ticket/SKILL.md \
+           .agents/skills/pr-reviewer/SKILL.md .agents/skills/seguridad/SKILL.md; do
     [ -f "$PROY/$f" ]
   done
   [ "$(ls "$PROY/.claude/agents" | tr '\n' ' ')" = "pr-reviewer.md seguridad.md " ]
   jq -e '.mcpServers.playwright' "$PROY/.mcp.json" >/dev/null
-  [ -s "$PROY/.claude/stibios/.kit-version" ]
+  [ -s "$PROY/.agents/stibios/.kit-version" ]
   grep -qxF "$PROY" "$STIBIOS_REGISTRO"
+  [ ! -d "$PROY/.claude/commands" ]
+  [ ! -d "$PROY/.claude/skills/pr-reviewer" ]
+}
+
+@test "la base lleva la cabecera de regla de Antigravity (always_on)" {
+  instalar >/dev/null
+  [ "$(head -n1 "$PROY/.agents/rules/stibios-base.md")" = "---" ]
+  sed -n 2p "$PROY/.agents/rules/stibios-base.md" | grep -qx 'trigger: always_on'
+}
+
+@test "skills: Codex y Antigravity sin campos propios de Claude Code; Claude Code con ellos" {
+  instalar >/dev/null
+  for d in "$PROY"/.agents/skills/*/; do
+    n="$(basename "$d")"
+    grep -qx "name: $n" "$d/SKILL.md"
+    grep -q '^description: .\+' "$d/SKILL.md"
+    ! grep -qE '^(argument-hint|disable-model-invocation):' "$d/SKILL.md"
+  done
+  grep -qx 'disable-model-invocation: true' "$PROY/.claude/skills/exportar/SKILL.md"
+  grep -q 'allow_implicit_invocation: false' "$PROY/.agents/skills/exportar/agents/openai.yaml"
+}
+
+@test "la skill de un verificador lleva su prompt y se quita al desactivar su módulo" {
+  instalar >/dev/null
+  grep -qx 'name: seguridad' "$PROY/.agents/skills/seguridad/SKILL.md"
+  grep -q 'contexto limpio' "$PROY/.agents/skills/seguridad/SKILL.md"
+  grep -q 'Eres el verificador de seguridad' "$PROY/.agents/skills/seguridad/SKILL.md"
+  ! grep -q '^tools:' "$PROY/.agents/skills/seguridad/SKILL.md"
+  config modulos ui
+  instalar >/dev/null
+  [ ! -d "$PROY/.agents/skills/seguridad" ]
+  [ -f "$PROY/.claude/agents/seguridad.md" ]
+}
+
+@test "migra un proyecto de la v0.2.0 (.claude/stibios y .claude/commands)" {
+  mkdir -p "$PROY/.claude/stibios" "$PROY/.claude/commands"
+  for f in base.md backlog.sh lib.sh ticket.md .kit-version; do echo x > "$PROY/.claude/stibios/$f"; done
+  for c in ticket plan tasks; do echo x > "$PROY/.claude/commands/$c.md"; done
+  echo propio > "$PROY/.claude/commands/mio.md"
+  printf '@AGENTS.md\n@.claude/stibios/base.md\n' > "$PROY/CLAUDE.md"
+  printf 'Reglas: `.claude/stibios/base.md`.\n' > "$PROY/AGENTS.md"
+  run instalar
+  [ "$status" -eq 0 ]
+  [ ! -d "$PROY/.claude/stibios" ]
+  [ ! -f "$PROY/.claude/commands/plan.md" ]
+  [ -f "$PROY/.claude/commands/mio.md" ]
+  grep -qxF '@.agents/rules/stibios-base.md' "$PROY/CLAUDE.md"
+  [ "$(grep -c 'stibios-base.md' "$PROY/CLAUDE.md")" -eq 1 ]
+  grep -qF '`.agents/rules/stibios-base.md`' "$PROY/AGENTS.md"
+  run doctor
+  [ "$status" -eq 0 ]
 }
 
 @test "--modulos sin valor instala solo el nucleo" {
@@ -23,14 +75,14 @@ setup() { setup_proyecto; }
   [ "$(ls "$PROY/.claude/agents" | tr '\n' ' ')" = "pr-reviewer.md " ]
   [ ! -f "$PROY/DESIGN.md" ]
   [ ! -f "$PROY/.mcp.json" ]
-  ! grep -q 'Diseño y UI' "$PROY/.claude/stibios/base.md"
+  ! grep -q 'Diseño y UI' "$PROY/.agents/rules/stibios-base.md"
 }
 
 @test "--modulos seguridad instala el agente de seguridad y su regla" {
   run instalar --modulos seguridad
   [ -f "$PROY/.claude/agents/seguridad.md" ]
   [ ! -f "$PROY/.claude/agents/frontend.md" ]
-  grep -q 'Revisión de seguridad' "$PROY/.claude/stibios/base.md"
+  grep -q 'Revisión de seguridad' "$PROY/.agents/rules/stibios-base.md"
 }
 
 @test "agentes_por_area: si instala backend y los agentes por área de los módulos activos" {
@@ -98,7 +150,7 @@ setup() { setup_proyecto; }
   instalar >/dev/null
   [ "$(cat "$PROY/AGENTS.md")" = "# mi agents" ]
   [ "$(cat "$PROY/DESIGN.md")" = "# mi design" ]
-  grep -qxF '@.claude/stibios/base.md' "$PROY/CLAUDE.md"
+  grep -qxF '@.agents/rules/stibios-base.md' "$PROY/CLAUDE.md"
   grep -qxF '@AGENTS.md' "$PROY/CLAUDE.md"
   instalar >/dev/null
   [ "$(grep -c '@AGENTS.md' "$PROY/CLAUDE.md")" -eq 1 ]
@@ -154,7 +206,7 @@ setup() { setup_proyecto; }
   config firmas permitir
   config tracker jira
   instalar >/dev/null
-  b="$PROY/.claude/stibios/base.md"
+  b="$PROY/.agents/rules/stibios-base.md"
   grep -q 'desde `develop`' "$b"
   grep -q 'feature/kan-123-configurar-subagentes' "$b"
   grep -q 'el agente abre la PR contra `develop`' "$b"

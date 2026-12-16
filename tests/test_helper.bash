@@ -11,7 +11,7 @@ setup_proyecto() {
 
 instalar() { "$KIT/scripts/install.sh" "$PROY" "$@"; }
 doctor() { "$KIT/scripts/doctor.sh" "$PROY" "$@"; }
-backlog() { (cd "$PROY" && bash .claude/stibios/backlog.sh "$@"); }
+backlog() { (cd "$PROY" && bash .agents/stibios/backlog.sh "$@"); }
 
 # Cambia `clave: valor` en stibios.config.yml sin sed -i (portable).
 config() {

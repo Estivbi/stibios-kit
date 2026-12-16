@@ -8,7 +8,7 @@ Esta página es para quien tiene que decidir si el kit puede usarse en una organ
 
 ## Qué es el kit, técnicamente
 
-- Archivos Markdown (reglas, agentes, comandos, plantillas) y scripts de bash con licencia MIT.
+- Archivos Markdown (reglas, agentes, skills, plantillas) y scripts de bash con licencia MIT.
 - Se instala copiando archivos dentro del repositorio del proyecto. Todo lo que añade aparece en un `git diff` y se revisa antes de hacer commit.
 - No es un servicio: no hay servidor, cuenta, API ni telemetría. El kit no envía datos a ningún sitio.
 - Los scripts tienen tests (`bats`), análisis estático (`shellcheck`) y CI en Linux y macOS. Se publican versiones con tag y [CHANGELOG](../CHANGELOG.md).
@@ -17,7 +17,7 @@ Esta página es para quien tiene que decidir si el kit puede usarse en una organ
 
 | Script | Escribe en | Red |
 |---|---|---|
-| `install.sh` | El proyecto indicado (`stibios.config.yml`, `AGENTS.md`, `CLAUDE.md`, `.claude/`, `.mcp.json`) y `projects.txt` dentro del propio kit | No |
+| `install.sh` | El proyecto indicado (`stibios.config.yml`, `AGENTS.md`, `CLAUDE.md`, `.agents/`, `.claude/`, `.mcp.json`) y `projects.txt` dentro del propio kit | No |
 | `doctor.sh` | Nada (solo lee) | No |
 | `sync-all.sh` | Los proyectos registrados en `projects.txt`, igual que `install.sh` | No |
 | `backlog.sh` | `docs/backlog/` del proyecto, o la salida estándar (CSV) | No |
@@ -37,7 +37,7 @@ Ninguna se activa sin una decisión explícita en `stibios.config.yml` o en un a
 | MCP de Refero | `install.sh --con-refero` | Servicio remoto; token en `REFERO_TOKEN`, nunca en git | Lo gestiona el proveedor |
 | Skills de diseño | Solo si ejecutas `skills.sh` | Código de terceros descargado | **No fijada**: revísalas antes |
 
-Además, `/exportar` solo crea tickets en Jira, GitHub o Linear después de mostrar una vista previa y recibir aprobación.
+Además, la skill `exportar` solo crea tickets en Jira, GitHub o Linear después de mostrar una vista previa y recibir aprobación.
 
 **Fuera del alcance del kit:** la herramienta de IA que uses (Claude Code, Codex, Cursor, Copilot...) envía código y contexto a su proveedor. Evalúa a ese proveedor por separado: retención de datos, uso para entrenamiento, ubicación del tratamiento y contrato.
 

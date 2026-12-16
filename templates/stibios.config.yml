@@ -1,6 +1,6 @@
 # stibios.config.yml — configuración del kit para {{PROYECTO}}
 # Formato plano `clave: valor`. Tras cambiarlo, ejecuta scripts/install.sh del kit
-# (o sync-all.sh) para regenerar .claude/stibios/base.md y los agentes.
+# (o sync-all.sh) para regenerar .agents/rules/stibios-base.md, las skills y los agentes.
 
 # Módulos opcionales, separados por comas. Vacío = solo el núcleo.
 #   ui         DESIGN.md, reglas de diseño, tests de interfaz y MCP de Playwright

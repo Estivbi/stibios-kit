@@ -4,6 +4,31 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 
 ## [Sin publicar]
 
+## [0.3.0] - Sin fecha
+
+El kit deja de ser solo para Claude Code: una fuente común y neutra que leen Claude Code, Codex (OpenAI) y Antigravity (Google), con adaptadores finos para cada una. Sigue la documentación oficial vigente de las tres herramientas y los formatos abiertos [AGENTS.md](https://agents.md) y [Agent Skills](https://agentskills.io).
+
+### Cambiado (incompatible)
+- La base generada pasa de `.claude/stibios/base.md` a `.agents/rules/stibios-base.md`, con la cabecera `trigger: always_on` para que Antigravity la cargue como regla. Claude Code la importa desde `CLAUDE.md` y `AGENTS.md` remite a ella (Codex no sigue imports).
+- Las herramientas del backlog y la versión instalada pasan de `.claude/stibios/` a `.agents/stibios/` (`bash .agents/stibios/backlog.sh ...`).
+- Los comandos de `.claude/commands/` pasan a ser skills (`SKILL.md`) en `.agents/skills/` (Codex, Antigravity) y `.claude/skills/` (Claude Code), como recomienda la documentación de Claude Code.
+- `/plan` y `/tasks` se llaman ahora `planificar` y `tareas`: los nombres anteriores chocaban con comandos que ya trae Claude Code.
+- `templates/AGENTS.md` y `templates/CLAUDE.md` apuntan a las rutas nuevas y a las skills. Los archivos ya creados no se tocan, salvo la ruta de la base (ver "Migrar desde 0.2.0").
+
+### Corregido
+- Los comandos usaban `$1` para el ticket, pero en Claude Code `$1` es el segundo argumento (`$0` es el primero), así que `/spec TCK-1` no recibía el ticket. Las skills piden el ticket en prosa y valen para cualquier herramienta.
+
+### Añadido
+- Los verificadores `pr-reviewer` y `seguridad` también se instalan como skills en `.agents/skills/`, para herramientas sin subagentes de proyecto: se ejecutan en un subagente o en una conversación nueva. En Claude Code siguen siendo subagentes.
+- `exportar` no se lanza sola: `disable-model-invocation` en Claude Code y `agents/openai.yaml` con `allow_implicit_invocation: false` en Codex.
+- `doctor.sh` comprueba las skills en las dos carpetas, que `AGENTS.md` mencione la base y avisa de la estructura y los comandos de la v0.2.0.
+- README: tabla de compatibilidad por herramienta (Claude Code, Codex, Antigravity y otras que leen `AGENTS.md`).
+
+### Migrar desde 0.2.0
+1. Ejecuta `install.sh` (o `sync-all.sh`) con la nueva versión. Borra lo que el kit generaba en `.claude/stibios/` y sus siete comandos de `.claude/commands/` (tus comandos con otro nombre no se tocan), crea `.agents/` y `.claude/skills/`, y cambia la ruta de la base en `CLAUDE.md` y `AGENTS.md`.
+2. Ejecuta `doctor.sh` y revisa el diff. Si tu `CLAUDE.md` menciona `/plan` o `/tasks`, cámbialos por `/planificar` y `/tareas`.
+3. Commitea `.agents/` y `.claude/skills/`.
+
 ## [0.2.0] - 2026-12-11
 
 Un agente por ticket y verificadores, siguiendo la [guía de Anthropic sobre sistemas multiagente](https://claude.com/blog/building-multi-agent-systems-when-and-how-to-use-them). Repartir un mismo trabajo por puestos gasta de 3 a 10 veces más tokens y pierde contexto en cada traspaso.

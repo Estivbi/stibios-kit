@@ -37,7 +37,8 @@ La CI ejecuta lo mismo en Linux y macOS (incluido el bash 3.2 de macOS). Una PR 
 
 ## Añadir un agente o un comando
 
-- Agentes: front-matter con `name` (igual al archivo), `description` y `tools`, y la línea que remite a `AGENTS.md` y `.claude/stibios/base.md`. Genérico: nada de un proyecto concreto.
+- Agentes: front-matter con `name` (igual al archivo), `description` y `tools`, y la línea que remite a `AGENTS.md` y `.agents/rules/stibios-base.md`. Genérico: nada de un proyecto concreto.
+- Skills: `skills/<nombre>/SKILL.md` con `name` (igual a la carpeta, en minúsculas y guiones) y `description` (qué hace y cuándo usarla, sin `<` ni `>`). Deben valer para cualquier herramienta: sin `$1` ni `$ARGUMENTS` (pide los datos en prosa) y sin depender de herramientas de una sola IA. Los campos solo de Claude Code (`argument-hint`, `disable-model-invocation`) se quitan al copiarlas a `.agents/skills/`.
 - Comandos: front-matter con `description` y `argument-hint`. Si hacen algo con efecto externo, exige vista previa y aprobación.
 
 ## Versiones y publicación
