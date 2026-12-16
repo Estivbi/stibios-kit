@@ -36,7 +36,10 @@ else
 fi
 
 # 2. Archivos del proyecto
-for f in CLAUDE.md AGENTS.md .claude/stibios/base.md; do
+if [ -f "$DEST/$RUTA_LEGADO/base.md" ]; then
+  fallo "el proyecto usa la estructura de la v0.2.0 ($RUTA_LEGADO); ejecuta scripts/install.sh $DEST para migrarlo a .agents/"
+fi
+for f in CLAUDE.md AGENTS.md "$RUTA_BASE"; do
   if [ -f "$DEST/$f" ]; then ok "existe $f"; else fallo "falta $f"; fi
 done
 if modulo_activo ui; then
@@ -51,19 +54,24 @@ for f in AGENTS.md DESIGN.md; do
   if [ "$n" -gt 0 ]; then aviso "$f tiene $n línea(s) con {{...}} sin rellenar"; else ok "$f sin placeholders"; fi
 done
 
-# 4. Imports de CLAUDE.md
+# 4. Imports de CLAUDE.md y referencia a la base en AGENTS.md (Codex no sigue imports)
 if [ -f "$DEST/CLAUDE.md" ]; then
-  for imp in '@AGENTS.md' '@.claude/stibios/base.md'; do
+  for imp in '@AGENTS.md' "@$RUTA_BASE"; do
     if grep -qF "$imp" "$DEST/CLAUDE.md"; then ok "CLAUDE.md importa $imp"; else fallo "CLAUDE.md no importa $imp"; fi
   done
 fi
+if [ -f "$DEST/AGENTS.md" ]; then
+  if grep -qF "$RUTA_BASE" "$DEST/AGENTS.md"; then ok "AGENTS.md remite a $RUTA_BASE"
+  else aviso "AGENTS.md no menciona $RUTA_BASE: Codex y otras herramientas no leerán las reglas comunes"
+  fi
+fi
 
-# 5. base.md al día respecto a la configuración y al kit
-if [ -f "$DEST/.claude/stibios/base.md" ]; then
-  if componer_base "$KIT_DIR" | cmp -s - "$DEST/.claude/stibios/base.md"; then
-    ok "base.md al día"
+# 5. Base al día respecto a la configuración y al kit
+if [ -f "$DEST/$RUTA_BASE" ]; then
+  if componer_base "$KIT_DIR" | cmp -s - "$DEST/$RUTA_BASE"; then
+    ok "$RUTA_BASE al día"
   else
-    aviso "base.md desactualizado o editado a mano (ejecuta scripts/install.sh $DEST)"
+    aviso "$RUTA_BASE desactualizada o editada a mano (ejecuta scripts/install.sh $DEST)"
   fi
 fi
 
@@ -84,18 +92,28 @@ done
 for a in $AGENTES_RETIRADOS; do
   [ -f "$DEST/.claude/agents/$a.md" ] && aviso "el agente $a ya no forma parte del kit (desde v0.2.0 el agente principal lleva el ticket entero); puedes borrarlo"
 done
-for c in "$KIT_DIR"/commands/*.md; do
-  [ -f "$DEST/.claude/commands/$(basename "$c")" ] || fallo "falta el comando /$(basename "$c" .md)"
+for a in $VERIFICADORES; do
+  case "$ESPERADOS" in *" $a "*) ;; *) continue ;; esac
+  [ -f "$DEST/.agents/skills/$a/SKILL.md" ] || fallo "falta la skill del verificador $a en .agents/skills/"
+done
+for s in "$KIT_DIR"/skills/*/; do
+  n="$(basename "$s")"
+  for dir in .agents/skills .claude/skills; do
+    [ -f "$DEST/$dir/$n/SKILL.md" ] || fallo "falta la skill $n en $dir/"
+  done
+done
+for c in $COMANDOS_LEGADO; do
+  [ -f "$DEST/.claude/commands/$c.md" ] && aviso "el comando /$c de .claude/commands/ es de una versión anterior (ahora es una skill); ejecuta scripts/install.sh $DEST"
 done
 
 # 6b. Herramientas del backlog y tickets
 for h in backlog.sh lib.sh; do
-  if [ ! -f "$DEST/.claude/stibios/$h" ]; then fallo "falta .claude/stibios/$h (ejecuta scripts/install.sh $DEST)"
-  elif ! cmp -s "$KIT_DIR/scripts/$h" "$DEST/.claude/stibios/$h"; then aviso ".claude/stibios/$h desactualizado (ejecuta scripts/install.sh $DEST)"
+  if [ ! -f "$DEST/$RUTA_HERRAMIENTAS/$h" ]; then fallo "falta $RUTA_HERRAMIENTAS/$h (ejecuta scripts/install.sh $DEST)"
+  elif ! cmp -s "$KIT_DIR/scripts/$h" "$DEST/$RUTA_HERRAMIENTAS/$h"; then aviso "$RUTA_HERRAMIENTAS/$h desactualizado (ejecuta scripts/install.sh $DEST)"
   fi
 done
-if [ -d "$DEST/docs/backlog" ] && [ -f "$DEST/.claude/stibios/backlog.sh" ]; then
-  if SAL="$(cd "$DEST" && bash .claude/stibios/backlog.sh validar)"; then
+if [ -d "$DEST/docs/backlog" ] && [ -f "$DEST/$RUTA_HERRAMIENTAS/backlog.sh" ]; then
+  if SAL="$(cd "$DEST" && bash "$RUTA_HERRAMIENTAS/backlog.sh" validar)"; then
     ok "backlog válido ($(printf '%s' "$SAL" | tail -n1))"
   else
     while IFS= read -r l; do case "$l" in ✗*) fallo "backlog → ${l#✗ }" ;; esac; done <<< "$SAL"
@@ -131,8 +149,8 @@ case "$CFG_TRACKER" in
 esac
 
 # 8. Versión del kit
-if [ -f "$DEST/.claude/stibios/.kit-version" ]; then
-  inst="$(cat "$DEST/.claude/stibios/.kit-version")"
+if [ -f "$DEST/$RUTA_HERRAMIENTAS/.kit-version" ]; then
+  inst="$(cat "$DEST/$RUTA_HERRAMIENTAS/.kit-version")"
   act="$(version_kit "$KIT_DIR")"
   if [ "$inst" = "$act" ]; then ok "kit en la versión $act"; else aviso "el proyecto tiene el kit $inst y el kit actual es $act"; fi
 fi

@@ -28,10 +28,10 @@ setup() { setup_proyecto; }
 
 @test "base.md editada a mano: aviso" {
   instalar >/dev/null
-  echo "extra" >> "$PROY/.claude/stibios/base.md"
+  echo "extra" >> "$PROY/.agents/rules/stibios-base.md"
   run doctor
   [ "$status" -eq 0 ]
-  [[ "$output" == *"base.md desactualizado"* ]]
+  [[ "$output" == *"stibios-base.md desactualizada"* ]]
 }
 
 @test "CLAUDE.md sin imports: error" {
@@ -99,7 +99,7 @@ setup() { setup_proyecto; }
 
 @test "herramientas del backlog desactualizadas: aviso" {
   instalar >/dev/null
-  echo "# x" >> "$PROY/.claude/stibios/backlog.sh"
+  echo "# x" >> "$PROY/.agents/stibios/backlog.sh"
   run doctor
   [[ "$output" == *"backlog.sh desactualizado"* ]]
 }
@@ -114,7 +114,23 @@ setup() { setup_proyecto; }
 
 @test "versión del kit distinta de la instalada: aviso" {
   instalar >/dev/null
-  echo "v0.0.0" > "$PROY/.claude/stibios/.kit-version"
+  echo "v0.0.0" > "$PROY/.agents/stibios/.kit-version"
   run doctor
   [[ "$output" == *"el kit actual es"* ]]
+}
+
+@test "proyecto con la estructura de la v0.2.0: error que pide migrar" {
+  instalar >/dev/null
+  mkdir -p "$PROY/.claude/stibios" && echo x > "$PROY/.claude/stibios/base.md"
+  run doctor
+  [ "$status" -eq 1 ]
+  [[ "$output" == *"estructura de la v0.2.0"* ]]
+}
+
+@test "falta una skill del flujo: error" {
+  instalar >/dev/null
+  rm -r "$PROY/.agents/skills/spec"
+  run doctor
+  [ "$status" -eq 1 ]
+  [[ "$output" == *"falta la skill spec en .agents/skills/"* ]]
 }

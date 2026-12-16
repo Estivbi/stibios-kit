@@ -6,7 +6,7 @@ body:
     id: version
     attributes:
       label: Versión del kit
-      description: "Contenido de .claude/stibios/.kit-version en tu proyecto"
+      description: "Contenido de .agents/stibios/.kit-version en tu proyecto (.claude/stibios/.kit-version hasta la v0.2.0)"
     validations:
       required: true
   - type: dropdown

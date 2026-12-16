@@ -2,17 +2,22 @@
 # Instala o actualiza el kit de Stibios en un proyecto.
 # Uso: scripts/install.sh <ruta-del-proyecto> [--modulos ui,seguridad,devops] [--con-refero] [--force-agents]
 #
+# Estructura: una fuente común que leen todas las herramientas y adaptadores finos.
 # - stibios.config.yml: se crea si falta y nunca se sobrescribe. Define módulos y reglas.
-# - base.md: se genera siempre desde el núcleo + módulos activos (lo gestiona el kit).
-# - comandos: siempre se sobrescriben (los gestiona el kit).
-# - agentes: solo se copian los que faltan (el proyecto puede personalizarlos),
-#   salvo con --force-agents. Solo el verificador del núcleo, el de seguridad si su
-#   módulo está activo y, con `agentes_por_area: si`, los de backend/frontend/devops.
-#   Nunca se borran agentes del proyecto (doctor.sh avisa de los que sobran).
-# - AGENTS.md, CLAUDE.md, DESIGN.md: nunca se sobrescriben si ya existen.
+# - AGENTS.md: el contrato del proyecto (Claude Code, Codex, Antigravity y otras). Nunca se sobrescribe.
+# - .agents/rules/stibios-base.md: reglas comunes, se generan siempre desde el núcleo + módulos
+#   activos. Antigravity la carga como regla; Claude Code la importa desde CLAUDE.md; AGENTS.md remite a ella.
+# - skills del flujo (ticket, spec, ...): se sobrescriben siempre (las gestiona el kit), en
+#   .agents/skills/ (Codex, Antigravity) y en .claude/skills/ (Claude Code).
+# - verificadores: subagentes en .claude/agents/ (Claude Code) y skills en .agents/skills/.
+#   Los subagentes solo se copian si faltan (el proyecto puede personalizarlos), salvo con
+#   --force-agents. Nunca se borran agentes del proyecto (doctor.sh avisa de los que sobran).
+# - CLAUDE.md, DESIGN.md: nunca se sobrescriben si ya existen (a CLAUDE.md se le añaden los imports).
 # - .mcp.json: se fusiona sin pisar lo que ya hubiera (Playwright con `ui`; Jira/Linear según `tracker`).
+# - .agents/stibios/: backlog.sh, lib.sh, ticket.md y .kit-version, gestionados por el kit.
+# - Migración desde <= 0.2.0: borra lo que el kit generaba en .claude/stibios/ y sus comandos de
+#   .claude/commands/, y actualiza la ruta de la base en CLAUDE.md y AGENTS.md.
 # - STIBIOS_REGISTRO=<archivo> cambia dónde se registran los proyectos (por defecto, projects.txt del kit).
-# - .claude/stibios/backlog.sh y ticket.md: herramientas del backlog, gestionadas por el kit.
 set -euo pipefail
 
 KIT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -70,18 +75,44 @@ if ! ERRORES="$(validar_config)"; then
   exit 1
 fi
 
-mkdir -p "$DEST/.claude/stibios" "$DEST/.claude/agents" "$DEST/.claude/commands"
-
-# 1. Base (generada) y comandos (gestionados por el kit)
-componer_base "$KIT_DIR" > "$DEST/.claude/stibios/base.md"
-for f in "$KIT_DIR"/commands/*.md; do
-  cp "$f" "$DEST/.claude/commands/$(basename "$f")"
+# 1. Migración desde versiones con .claude/stibios (<= 0.2.0)
+if [ -d "$DEST/$RUTA_LEGADO" ]; then
+  for f in base.md backlog.sh lib.sh ticket.md .kit-version; do rm -f "$DEST/$RUTA_LEGADO/$f"; done
+  rmdir "$DEST/$RUTA_LEGADO" 2>/dev/null || echo "  aviso: $RUTA_LEGADO tiene archivos que no son del kit; revísalos" >&2
+  echo "  migrado: $RUTA_LEGADO → .agents/"
+fi
+for c in $COMANDOS_LEGADO; do
+  if [ -f "$DEST/.claude/commands/$c.md" ]; then
+    rm -f "$DEST/.claude/commands/$c.md"
+    echo "  migrado: comando /$c → skill"
+  fi
 done
-# herramientas del backlog (las usan /ticket y /exportar sin necesitar el kit)
-cp "$KIT_DIR/scripts/backlog.sh" "$KIT_DIR/scripts/lib.sh" "$KIT_DIR/templates/ticket.md" "$DEST/.claude/stibios/"
-chmod +x "$DEST/.claude/stibios/backlog.sh"
+[ -d "$DEST/.claude/commands" ] && rmdir "$DEST/.claude/commands" 2>/dev/null || true
+for f in CLAUDE.md AGENTS.md; do
+  if [ -f "$DEST/$f" ] && grep -qF "$RUTA_LEGADO/base.md" "$DEST/$f"; then
+    sed "s#$RUTA_LEGADO/base\.md#$RUTA_BASE#g" "$DEST/$f" > "$DEST/$f.tmp" && mv "$DEST/$f.tmp" "$DEST/$f"
+    echo "  $f: ruta de la base actualizada a $RUTA_BASE"
+  fi
+done
 
-# 2. Agentes que corresponden a la configuración (solo los que faltan)
+mkdir -p "$DEST/.agents/rules" "$DEST/.agents/skills" "$DEST/$RUTA_HERRAMIENTAS" \
+         "$DEST/.claude/agents" "$DEST/.claude/skills"
+
+# 2. Base (generada) y skills del flujo (gestionadas por el kit)
+componer_base "$KIT_DIR" > "$DEST/$RUTA_BASE"
+for s in "$KIT_DIR"/skills/*/; do
+  nombre="$(basename "$s")"
+  skill_neutra "$s" "$DEST/.agents/skills/$nombre"
+  rm -rf "$DEST/.claude/skills/$nombre"
+  cp -R "$s" "$DEST/.claude/skills/$nombre"
+  rm -rf "$DEST/.claude/skills/$nombre/agents"   # agents/openai.yaml es solo para Codex
+done
+# herramientas del backlog (las usan las skills ticket y exportar sin necesitar el kit)
+cp "$KIT_DIR/scripts/backlog.sh" "$KIT_DIR/scripts/lib.sh" "$KIT_DIR/templates/ticket.md" "$DEST/$RUTA_HERRAMIENTAS/"
+chmod +x "$DEST/$RUTA_HERRAMIENTAS/backlog.sh"
+
+# 3. Agentes que corresponden a la configuración: subagentes de Claude Code (solo los que
+#    faltan) y, para los verificadores, su skill para el resto de herramientas (siempre).
 for nombre in $(agentes_esperados); do
   origen="$KIT_DIR/agents/$nombre.md"
   target="$DEST/.claude/agents/$nombre.md"
@@ -89,9 +120,19 @@ for nombre in $(agentes_esperados); do
     cp "$origen" "$target"
     echo "  agente: $nombre.md"
   fi
+  case " $VERIFICADORES " in
+    *" $nombre "*)
+      mkdir -p "$DEST/.agents/skills/$nombre"
+      skill_de_verificador "$origen" > "$DEST/.agents/skills/$nombre/SKILL.md" ;;
+  esac
+done
+# la skill de un verificador cuyo módulo ya no está activo la generaba el kit: se quita
+for nombre in $VERIFICADORES; do
+  case " $(agentes_esperados) " in *" $nombre "*) continue ;; esac
+  rm -rf "$DEST/.agents/skills/$nombre"
 done
 
-# 3. Plantillas (solo si no existen)
+# 4. Plantillas (solo si no existen)
 copiar_plantilla() {
   local nombre="$1"
   if [ ! -f "$DEST/$nombre" ]; then
@@ -106,8 +147,8 @@ modulo_activo ui && copiar_plantilla "DESIGN.md"
 
 # CLAUDE.md: si existe, solo asegura los imports; si no, copia la plantilla
 if [ -f "$DEST/CLAUDE.md" ]; then
-  grep -q '@.claude/stibios/base.md' "$DEST/CLAUDE.md" || {
-    printf '\n@.claude/stibios/base.md\n' >> "$DEST/CLAUDE.md"
+  grep -qF "@$RUTA_BASE" "$DEST/CLAUDE.md" || {
+    printf '\n@%s\n' "$RUTA_BASE" >> "$DEST/CLAUDE.md"
     echo "  CLAUDE.md: añadido import de la base"
   }
   [ -f "$DEST/AGENTS.md" ] && { grep -q '@AGENTS.md' "$DEST/CLAUDE.md" || printf '@AGENTS.md\n' >> "$DEST/CLAUDE.md"; }
@@ -116,7 +157,7 @@ else
   echo "  creado: CLAUDE.md"
 fi
 
-# 4. MCP (fusión sin pisar); solo con el módulo ui
+# 5. MCP (fusión sin pisar); solo con el módulo ui
 fusionar_mcp() {
   local origen="$1"
   local destino="$DEST/.mcp.json"
@@ -149,11 +190,11 @@ case "$CFG_TRACKER" in
   linear) fusionar_mcp "$KIT_DIR/mcp/linear.mcp.json" ;;
 esac
 
-# 5. Versión instalada
+# 6. Versión instalada
 VERSION="$(version_kit "$KIT_DIR")"
-printf '%s\n' "$VERSION" > "$DEST/.claude/stibios/.kit-version"
+printf '%s\n' "$VERSION" > "$DEST/$RUTA_HERRAMIENTAS/.kit-version"
 
-# 6. Registro de proyectos (para sync-all.sh)
+# 7. Registro de proyectos (para sync-all.sh)
 REGISTRO="${STIBIOS_REGISTRO:-$KIT_DIR/projects.txt}"
 touch "$REGISTRO"
 grep -qxF "$DEST" "$REGISTRO" || printf '%s\n' "$DEST" >> "$REGISTRO"

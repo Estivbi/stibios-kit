@@ -13,6 +13,21 @@ AGENTES_NUCLEO="pr-reviewer"
 # shellcheck disable=SC2034  # lo usa doctor.sh
 AGENTES_RETIRADOS="arquitecto documentacion"
 
+# Rutas en el proyecto. `.agents/` es la carpeta neutra que leen Codex y Antigravity
+# (y que Claude Code importa desde CLAUDE.md); `.claude/` solo tiene lo propio de Claude Code.
+# shellcheck disable=SC2034  # las usan install.sh y doctor.sh
+RUTA_BASE=".agents/rules/stibios-base.md"
+# shellcheck disable=SC2034
+RUTA_HERRAMIENTAS=".agents/stibios"
+# Rutas y comandos de versiones anteriores (<= 0.2.0), para migrar y avisar.
+# shellcheck disable=SC2034
+RUTA_LEGADO=".claude/stibios"
+# shellcheck disable=SC2034
+COMANDOS_LEGADO="ticket exportar spec plan tasks test documentar"
+# Verificadores que, fuera de Claude Code, se instalan también como skill.
+# shellcheck disable=SC2034
+VERIFICADORES="pr-reviewer seguridad"
+
 # agentes_de_modulo <módulo>: agente que aporta el módulo. El de seguridad es un
 # verificador y se instala siempre con su módulo; frontend y devops son agentes por
 # área y solo se instalan con `agentes_por_area: si`.
@@ -102,10 +117,10 @@ render() {
     *) bloque_firmas='Sin firmas ni atribuciones en commits, PRs ni archivos. El autor es la identidad Git configurada en el repo.' ;;
   esac
   case "$CFG_TRACKER" in
-    jira) bloque_tickets='Los tickets se gestionan en Jira con el prefijo `{{PREFIJO}}-<n>`. Se redactan antes en `docs/backlog/` (`/ticket`) y se exportan con `/exportar`.' ;;
-    github) bloque_tickets='Los tickets se gestionan en GitHub Issues con el identificador local `{{PREFIJO}}-<n>`. Se redactan antes en `docs/backlog/` (`/ticket`) y se exportan con `/exportar`.' ;;
-    linear) bloque_tickets='Los tickets se gestionan en Linear con el prefijo `{{PREFIJO}}-<n>`. Se redactan antes en `docs/backlog/` (`/ticket`) y se exportan con `/exportar`.' ;;
-    *) bloque_tickets='Los tickets se identifican como `{{PREFIJO}}-<n>` y se redactan en `docs/backlog/` (`/ticket`).' ;;
+    jira) bloque_tickets='Los tickets se gestionan en Jira con el prefijo `{{PREFIJO}}-<n>`. Se redactan antes en `docs/backlog/` (skill `ticket`) y se exportan con la skill `exportar`.' ;;
+    github) bloque_tickets='Los tickets se gestionan en GitHub Issues con el identificador local `{{PREFIJO}}-<n>`. Se redactan antes en `docs/backlog/` (skill `ticket`) y se exportan con la skill `exportar`.' ;;
+    linear) bloque_tickets='Los tickets se gestionan en Linear con el prefijo `{{PREFIJO}}-<n>`. Se redactan antes en `docs/backlog/` (skill `ticket`) y se exportan con la skill `exportar`.' ;;
+    *) bloque_tickets='Los tickets se identifican como `{{PREFIJO}}-<n>` y se redactan en `docs/backlog/` (skill `ticket`).' ;;
   esac
 
   t="${t//\{\{BLOQUE_PR\}\}/$bloque_pr}"
@@ -131,12 +146,35 @@ version_kit() {
   fi
 }
 
-# componer_base <kit>: núcleo + módulos activos (stdout).
+# componer_base <kit>: núcleo + módulos activos (stdout). Empieza con la cabecera
+# que Antigravity necesita para cargar la regla siempre (trigger: always_on).
 componer_base() {
   local kit="$1" m
+  printf -- '---\ntrigger: always_on\ndescription: Reglas comunes de stibios-kit (flujo SDD/TDD, ramas, commits, seguridad). Generado; no se edita a mano.\n---\n\n'
   render < "$kit/base/core.md"
   for m in ${CFG_MODULOS//,/ }; do
     printf '\n'
     render < "$kit/base/modulos/$m.md"
   done
+}
+
+# skill_neutra <origen> <destino>: copia una skill del kit para Codex y Antigravity,
+# quitando los campos de la cabecera que solo entiende Claude Code.
+skill_neutra() {
+  local origen="$1" destino="$2"
+  rm -rf "$destino"
+  cp -R "$origen" "$destino"
+  sed -E '/^(argument-hint|disable-model-invocation|allowed-tools):/d' "$origen/SKILL.md" > "$destino/SKILL.md"
+}
+
+# skill_de_verificador <agente.md>: convierte un subagente verificador de Claude Code
+# en una skill (stdout) para herramientas sin subagentes de proyecto.
+skill_de_verificador() {
+  local agente="$1" nombre descripcion
+  nombre="$(cfg_get "$agente" name "")"
+  descripcion="$(grep -m1 -E '^description:' "$agente" | sed -E 's/^description:[[:space:]]*//')"
+  printf -- '---\nname: %s\ndescription: %s\n---\n\n' "$nombre" "$descripcion"
+  # shellcheck disable=SC2016  # las comillas inversas son Markdown
+  printf '**Hazlo con contexto limpio.** Si tu herramienta permite lanzar un subagente, hazlo ahí; si no, en una conversación nueva. En Claude Code existe como subagente en `.claude/agents/%s.md`.\n\n' "$nombre"
+  awk 'BEGIN{n=0} /^---[[:space:]]*$/ && n<2 {n++; next} n>=2 && !t && /^[[:space:]]*$/ {next} n>=2 {t=1; print}' "$agente"
 }

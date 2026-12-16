@@ -2,7 +2,7 @@
 
 **Español** · [English](CUSTOMIZE.md)
 
-El kit no instala todo a ciegas: eliges qué módulos quieres y puedes añadir agentes o comandos propios. Esta guía explica qué manda el kit, qué manda tu proyecto y cómo extenderlo.
+El kit no instala todo a ciegas: eliges qué módulos quieres y puedes añadir agentes o skills propias. Esta guía explica qué manda el kit, qué manda tu proyecto y cómo extenderlo.
 
 ## Qué se instala y qué se respeta
 
@@ -10,10 +10,12 @@ El kit no instala todo a ciegas: eliges qué módulos quieres y puedes añadir a
 |---|---|---|
 | `stibios.config.yml` | Tu proyecto | Nunca se toca |
 | `AGENTS.md`, `CLAUDE.md`, `DESIGN.md` | Tu proyecto | Nunca se sobrescriben (a `CLAUDE.md` solo se le añaden los imports que falten) |
-| `.claude/stibios/base.md` | El kit | Se **regenera** desde el núcleo y los módulos activos. No lo edites |
-| `.claude/commands/` del kit (`/ticket`, `/spec`, ...) | El kit | Se **sobrescriben** |
+| `.agents/rules/stibios-base.md` | El kit | Se **regenera** desde el núcleo y los módulos activos. No lo edites |
+| Skills del kit en `.agents/skills/` y `.claude/skills/` (`ticket`, `spec`, ...) | El kit | Se **sobrescriben** |
+| Skills de los verificadores en `.agents/skills/` (`pr-reviewer`, `seguridad`) | El kit | Se **regeneran** desde `agents/` del kit |
+| `.agents/stibios/` | El kit | Se **sobrescribe** |
 | `.claude/agents/` del kit | Tu proyecto, tras copiarse | Solo se copian los que faltan; si los editas, se respetan |
-| Agentes y comandos con otro nombre | Tu proyecto | Nunca se tocan |
+| Agentes, skills y reglas con otro nombre | Tu proyecto | Nunca se tocan |
 | `.mcp.json` | Los dos | Se fusiona; lo que ya tenías manda sobre el kit |
 
 ## 1. Elegir módulos
@@ -24,15 +26,15 @@ En `stibios.config.yml`:
 modulos: seguridad, devops   # sin 'ui': no habrá agente frontend, DESIGN.md ni Playwright
 ```
 
-Un proyecto nuevo se puede crear ya con módulos concretos: `install.sh <ruta> --modulos seguridad` o `stibios-init new mi-app --modulos seguridad`. En un proyecto existente, edita la línea `modulos:` y ejecuta `install.sh` otra vez: regenera `base.md` y copia los agentes de los módulos nuevos.
+Un proyecto nuevo se puede crear ya con módulos concretos: `install.sh <ruta> --modulos seguridad` o `stibios-init new mi-app --modulos seguridad`. En un proyecto existente, edita la línea `modulos:` y ejecuta `install.sh` otra vez: regenera la base y copia los agentes de los módulos nuevos.
 
-Al **quitar** un módulo, el kit no borra nada: su agente se queda en `.claude/agents/` y `doctor.sh` avisa de que sobra. Bórralo a mano si no lo quieres.
+Al **quitar** un módulo, el kit no borra tu subagente: se queda en `.claude/agents/` y `doctor.sh` avisa de que sobra. Bórralo a mano si no lo quieres. La skill del verificador en `.agents/skills/` sí se quita, porque la genera el kit.
 
 El **núcleo** es solo el verificador `pr-reviewer`, que siempre se instala. Si lo borras, `doctor.sh` da error y el siguiente `install.sh` lo vuelve a crear. El resto del trabajo lo hace el agente principal (ver "Cuándo usar subagentes" en la base).
 
 Los **agentes por área** (`backend`, `frontend` con `ui`, `devops` con `devops`) solo se instalan con `agentes_por_area: si` en `stibios.config.yml`. Actívalo si vas a trabajar en paralelo partes independientes con el contrato ya fijado en la spec.
 
-**Si vienes de la v0.1.0**: el kit ya no instala `arquitecto` ni `documentacion` (ahora son los comandos `/spec` y `/documentar`, que ejecuta el agente principal). `install.sh` no borra nada de tu proyecto; `doctor.sh` avisa de los agentes que sobran para que los borres cuando quieras.
+**Si vienes de la v0.1.0**: el kit ya no instala `arquitecto` ni `documentacion` (ahora son las skills `spec` y `documentar`, que ejecuta el agente principal). `install.sh` no borra nada de tu proyecto; `doctor.sh` avisa de los agentes que sobran para que los borres cuando quieras.
 
 ## 2. Añadir un agente propio
 
@@ -45,7 +47,7 @@ description: Modela datos y escribe consultas. Úsalo para esquemas, migraciones
 tools: Read, Grep, Glob, Write, Edit, Bash
 ---
 
-Eres el agente de datos. Reglas comunes: `AGENTS.md` y `.claude/stibios/base.md`; si chocan con este prompt, mandan ellas.
+Eres el agente de datos. Reglas comunes: `AGENTS.md` y `.agents/rules/stibios-base.md`; si chocan con este prompt, mandan ellas.
 
 **Eres dueño de** `db/`.
 ```
@@ -56,17 +58,21 @@ Eres el agente de datos. Reglas comunes: `AGENTS.md` y `.claude/stibios/base.md`
 
 Para adaptar uno de los agentes del kit, edítalo en `.claude/agents/`. `install.sh` no lo pisará. Con `--force-agents` se sobrescriben **todos** los agentes del kit con su versión original (los tuyos con otro nombre no se tocan), así que haz commit antes.
 
-## 3. Añadir comandos propios
+Los subagentes de proyecto son de Claude Code. Para que otra herramienta use tu agente, crea también una skill con el mismo prompt en `.agents/skills/<nombre>/SKILL.md`.
 
-Crea `.claude/commands/<nombre>.md`. Si el nombre no coincide con uno del kit, se conserva. No edites los del kit (`/ticket`, `/exportar`, `/spec`, `/plan`, `/tasks`, `/test`, `/documentar`): la siguiente sincronización los sobrescribe. Para cambiarlos para todos tus proyectos, edítalos en el repo del kit.
+## 3. Añadir skills propias
+
+Una skill es una carpeta con un `SKILL.md` (cabecera con `name` igual a la carpeta y `description` que dice cuándo usarla). Para que la usen todas las herramientas, ponla en `.agents/skills/<nombre>/` (Codex, Antigravity) y en `.claude/skills/<nombre>/` (Claude Code). Si el nombre no coincide con una del kit, se conserva. No edites las del kit (`ticket`, `exportar`, `spec`, `planificar`, `tareas`, `test`, `documentar`): la siguiente sincronización las sobrescribe. Para cambiarlas para todos tus proyectos, edítalas en el repo del kit.
+
+En Claude Code los comandos de `.claude/commands/` siguen funcionando, pero la documentación oficial recomienda skills.
 
 ## 4. Reglas propias del proyecto
 
-Lo específico de un proyecto va en su `AGENTS.md` (stack, estructura, convenciones). Si algo choca con `base.md`, manda `AGENTS.md`. No edites `base.md` a mano: `doctor.sh` avisa de que está modificado y el siguiente `install.sh` lo pierde.
+Lo específico de un proyecto va en su `AGENTS.md` (stack, estructura, convenciones). Si algo choca con la base, manda `AGENTS.md`. No edites `.agents/rules/stibios-base.md` a mano: `doctor.sh` avisa de que está modificada y el siguiente `install.sh` lo pierde. Para reglas propias de una herramienta, añade archivos con otro nombre (por ejemplo, en Antigravity, `.agents/rules/<nombre>.md`).
 
 ## 5. Cambiar el kit para todos los proyectos
 
-Edita `base/core.md`, un módulo de `base/modulos/`, un agente o un comando en el repo del kit y ejecuta `scripts/sync-all.sh`.
+Edita `base/core.md`, un módulo de `base/modulos/`, un agente o una skill en el repo del kit y ejecuta `scripts/sync-all.sh`.
 
 ## Qué no se puede (todavía)
 

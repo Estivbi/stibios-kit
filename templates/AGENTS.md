@@ -1,8 +1,10 @@
 # AGENTS.md — Contrato de trabajo de {{PROYECTO}}
 
-Fuente de verdad para los agentes y las personas que trabajan en este repositorio.
+Fuente de verdad para los agentes y las personas que trabajan en este repositorio. Lo leen Claude Code, Codex, Antigravity y otras herramientas de IA.
 
-**Reglas comunes (flujo SDD/TDD, ramas, commits, seguridad y, según módulos, diseño):** `.claude/stibios/base.md`, generado desde `stibios.config.yml`. Léelas antes de empezar. Si algo de este archivo choca con la base, manda este archivo.
+**Antes de empezar cualquier tarea, lee `.agents/rules/stibios-base.md`**: reglas comunes (flujo SDD/TDD, ramas, commits, seguridad y, según módulos, diseño), generadas desde `stibios.config.yml`. Si algo de este archivo choca con la base, manda este archivo.
+
+**Flujo de trabajo:** skills `ticket`, `exportar`, `spec`, `planificar`, `tareas`, `test` y `documentar` en `.agents/skills/` (Codex, Antigravity) y `.claude/skills/` (Claude Code). Si tu herramienta no carga skills, abre el `SKILL.md` correspondiente y síguelo.
 
 ## Qué es {{PROYECTO}}
 
@@ -19,7 +21,7 @@ Tablero de tickets: {{JIRA_O_TRACKER}}. Decisiones de arquitectura en `docs/adr/
 
 ## Agentes
 
-Un solo agente lleva cada ticket de principio a fin (spec, tests, código y documentación). Los subagentes viven en `.claude/agents/<nombre>.md` y solo se usan en los casos de "Cuándo usar subagentes" de la base.
+Un solo agente lleva cada ticket de principio a fin (spec, tests, código y documentación). Los verificadores revisan con contexto limpio: en Claude Code son subagentes (`.claude/agents/<nombre>.md`); en las demás herramientas, skills (`.agents/skills/<nombre>/`) que se ejecutan en un subagente o en una conversación nueva. Los agentes por área son subagentes de Claude Code y solo se usan en los casos de "Cuándo usar subagentes" de la base.
 
 | Agente | Tipo | Cuándo se usa | Escribe |
 |---|---|---|---|

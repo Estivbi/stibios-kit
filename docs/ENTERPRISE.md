@@ -8,7 +8,7 @@ This page is for whoever has to decide whether the kit can be used in an organiz
 
 ## What the kit is, technically
 
-- Markdown files (rules, agents, commands, templates) and bash scripts under the MIT license.
+- Markdown files (rules, agents, skills, templates) and bash scripts under the MIT license.
 - It is installed by copying files into the project's repository. Everything it adds shows up in a `git diff` and is reviewed before committing.
 - It is not a service: no server, account, API or telemetry. The kit sends no data anywhere.
 - The scripts have tests (`bats`), static analysis (`shellcheck`) and CI on Linux and macOS. Releases are tagged and listed in the [CHANGELOG](../CHANGELOG.md).
@@ -17,7 +17,7 @@ This page is for whoever has to decide whether the kit can be used in an organiz
 
 | Script | Writes to | Network |
 |---|---|---|
-| `install.sh` | The given project (`stibios.config.yml`, `AGENTS.md`, `CLAUDE.md`, `.claude/`, `.mcp.json`) and `projects.txt` inside the kit itself | No |
+| `install.sh` | The given project (`stibios.config.yml`, `AGENTS.md`, `CLAUDE.md`, `.agents/`, `.claude/`, `.mcp.json`) and `projects.txt` inside the kit itself | No |
 | `doctor.sh` | Nothing (read only) | No |
 | `sync-all.sh` | The projects listed in `projects.txt`, like `install.sh` | No |
 | `backlog.sh` | The project's `docs/backlog/`, or standard output (CSV) | No |
@@ -37,7 +37,7 @@ None is enabled without an explicit choice in `stibios.config.yml` or a command-
 | Refero MCP | `install.sh --con-refero` | Remote service; token in `REFERO_TOKEN`, never in git | Managed by the provider |
 | Design skills | Only if you run `skills.sh` | Downloaded third-party code | **Not pinned**: review them first |
 
-`/exportar` only creates tickets in Jira, GitHub or Linear after showing a preview and getting approval.
+The `exportar` skill only creates tickets in Jira, GitHub or Linear after showing a preview and getting approval.
 
 **Outside the kit's scope:** the AI tool you use (Claude Code, Codex, Cursor, Copilot...) sends code and context to its provider. Assess that provider separately: data retention, training use, processing location and contract.
 
