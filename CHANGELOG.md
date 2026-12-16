@@ -23,6 +23,7 @@ El kit deja de ser solo para Claude Code: una fuente común y neutra que leen Cl
 - `exportar` no se lanza sola: `disable-model-invocation` en Claude Code y `agents/openai.yaml` con `allow_implicit_invocation: false` en Codex.
 - `doctor.sh` comprueba las skills en las dos carpetas, que `AGENTS.md` mencione la base y avisa de la estructura y los comandos de la v0.2.0.
 - README: tabla de compatibilidad por herramienta (Claude Code, Codex, Antigravity y otras que leen `AGENTS.md`).
+- README: la tabla de versiones incluye el kit `v0.3.0` (con `stibios-init v0.3.0 --kit-ref v0.3.0`) y el inicio rápido clona `v0.3.0`.
 - README: la tabla de versiones recoge `stibios-init v0.3.0`, que descarga por defecto el kit `v0.2.0`, y la instalación con Cargo usa `--tag v0.3.0`.
 
 ### Migrar desde 0.2.0

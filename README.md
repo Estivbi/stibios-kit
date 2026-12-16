@@ -209,6 +209,7 @@ Mientras el kit esté en `0.x`, una versión menor (`0.2.0`) puede traer cambios
 
 | stibios-kit | stibios-init | Notas |
 |---|---|---|
+| `v0.3.0` | `v0.3.0` con `--kit-ref v0.3.0` | Claude Code, Codex y Antigravity. `stibios-init` solo ejecuta los scripts del kit, así que funciona igual (probado con `new` y `doctor`) |
 | `v0.2.0` | `v0.3.0` | Un agente por ticket y verificadores. Versión que `stibios-init v0.3.0` descarga por defecto. Con `--kit` o `STIBIOS_KIT` avisa si usas otra versión |
 | `v0.1.0` | `v0.2.0` | Versión que `stibios-init v0.2.0` descarga por defecto. Con `stibios-init v0.3.0` se puede usar con `--kit-ref v0.1.0` |
 
