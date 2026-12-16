@@ -24,7 +24,7 @@ stibios-kit offers a shared, open base:
 Requirements: bash (on Windows, WSL), `git` and `jq`.
 
 ```bash
-git clone --branch v0.2.0 https://github.com/Estivbi/stibios-kit.git ~/stibios-kit
+git clone --branch v0.3.0 https://github.com/Estivbi/stibios-kit.git ~/stibios-kit
 cd your-project
 ~/stibios-kit/scripts/install.sh . --modulos seguridad   # add ui and devops if you need them
 ~/stibios-kit/scripts/doctor.sh .                        # check the installation
@@ -97,7 +97,7 @@ The kit sends no data anywhere, needs no accounts and can be used from an intern
 ## Installing the kit (details)
 
 ```bash
-git clone --branch v0.2.0 https://github.com/Estivbi/stibios-kit.git   # pinned version; without --branch, the latest
+git clone --branch v0.3.0 https://github.com/Estivbi/stibios-kit.git   # pinned version; without --branch, the latest
 export STIBIOS_KIT="$PWD/stibios-kit"   # add it to your shell profile to reuse it
 ```
 

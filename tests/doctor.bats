@@ -134,3 +134,12 @@ setup() { setup_proyecto; }
   [ "$status" -eq 1 ]
   [[ "$output" == *"falta la skill spec en .agents/skills/"* ]]
 }
+
+@test "CLAUDE.md que aún menciona /plan o /tasks: aviso" {
+  instalar >/dev/null
+  printf -- '- Usa `/plan` y `/tasks`.\n' >> "$PROY/CLAUDE.md"
+  run doctor
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"CLAUDE.md menciona /plan"* ]]
+  [[ "$output" == *"CLAUDE.md menciona /tasks"* ]]
+}

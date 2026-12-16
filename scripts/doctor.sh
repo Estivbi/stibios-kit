@@ -102,6 +102,14 @@ for s in "$KIT_DIR"/skills/*/; do
     [ -f "$DEST/$dir/$n/SKILL.md" ] || fallo "falta la skill $n en $dir/"
   done
 done
+for f in CLAUDE.md AGENTS.md; do
+  [ -f "$DEST/$f" ] || continue
+  for c in plan tasks; do
+    if grep -qF "\`/$c\`" "$DEST/$f"; then
+      aviso "$f menciona /$c, que ya no existe en el kit: ahora son las skills /planificar y /tareas (/plan es un comando de Claude Code)"
+    fi
+  done
+done
 for c in $COMANDOS_LEGADO; do
   [ -f "$DEST/.claude/commands/$c.md" ] && aviso "el comando /$c de .claude/commands/ es de una versión anterior (ahora es una skill); ejecuta scripts/install.sh $DEST"
 done

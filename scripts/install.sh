@@ -88,6 +88,16 @@ for c in $COMANDOS_LEGADO; do
   fi
 done
 [ -d "$DEST/.claude/commands" ] && rmdir "$DEST/.claude/commands" 2>/dev/null || true
+# la línea de comandos que traía la plantilla de CLAUDE.md en la v0.2.0 (con /plan y /tasks)
+# shellcheck disable=SC2016  # las comillas inversas son Markdown
+LINEA_COMANDOS_LEGADO='- Comandos disponibles: `/ticket`, `/exportar`, `/spec`, `/plan`, `/tasks`, `/test`, `/documentar`.'
+if [ -f "$DEST/CLAUDE.md" ] && grep -qxF -- "$LINEA_COMANDOS_LEGADO" "$DEST/CLAUDE.md"; then
+  nueva="$(grep -m1 -F -- '- Skills del flujo en' "$KIT_DIR/templates/CLAUDE.md")"
+  while IFS= read -r linea || [ -n "$linea" ]; do
+    if [ "$linea" = "$LINEA_COMANDOS_LEGADO" ]; then printf '%s\n' "$nueva"; else printf '%s\n' "$linea"; fi
+  done < "$DEST/CLAUDE.md" > "$DEST/CLAUDE.md.tmp" && mv "$DEST/CLAUDE.md.tmp" "$DEST/CLAUDE.md"
+  echo "  CLAUDE.md: lista de comandos cambiada por la de skills (/planificar, /tareas)"
+fi
 for f in CLAUDE.md AGENTS.md; do
   if [ -f "$DEST/$f" ] && grep -qF "$RUTA_LEGADO/base.md" "$DEST/$f"; then
     sed "s#$RUTA_LEGADO/base\.md#$RUTA_BASE#g" "$DEST/$f" > "$DEST/$f.tmp" && mv "$DEST/$f.tmp" "$DEST/$f"
