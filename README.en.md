@@ -108,7 +108,7 @@ export STIBIOS_KIT="$PWD/stibios-kit"   # add it to your shell profile to reuse 
 Download the binary for your system from the [stibios-rust releases](https://github.com/Estivbi/stibios-rust/releases) (Linux, macOS and Windows, each with its `.sha256`) or install it with Cargo:
 
 ```bash
-cargo install --locked --git https://github.com/Estivbi/stibios-rust --tag v0.3.0 stibios-init
+cargo install --locked --git https://github.com/Estivbi/stibios-rust --tag v0.4.0 stibios-init
 stibios-init new my-project --modulos ui,seguridad,devops   # new project + kit
 stibios-init install ~/projects/my-project                  # existing project
 stibios-init doctor ~/projects/my-project                   # check the installation
@@ -212,7 +212,7 @@ While the kit is at `0.x`, a minor release (`0.2.0`) may include breaking change
 
 | stibios-kit | stibios-init | Notes |
 |---|---|---|
-| `v0.3.0` | `v0.3.0` with `--kit-ref v0.3.0` | Claude Code, Codex and Antigravity. `stibios-init` only runs the kit's scripts, so it works the same (tested with `new` and `doctor`) |
+| `v0.3.0` | `v0.4.0` | Claude Code, Codex and Antigravity. The version `stibios-init v0.4.0` downloads by default. With `stibios-init v0.3.0`, use `--kit-ref v0.3.0` |
 | `v0.2.0` | `v0.3.0` | One agent per ticket plus verifiers. The version `stibios-init v0.3.0` downloads by default. With `--kit` or `STIBIOS_KIT` it warns if you use another version |
 | `v0.1.0` | `v0.2.0` | The version `stibios-init v0.2.0` downloads by default. With `stibios-init v0.3.0` it can be used with `--kit-ref v0.1.0` |
 
