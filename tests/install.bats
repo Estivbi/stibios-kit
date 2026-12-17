@@ -55,7 +55,7 @@ setup() { setup_proyecto; }
   for f in base.md backlog.sh lib.sh ticket.md .kit-version; do echo x > "$PROY/.claude/stibios/$f"; done
   for c in ticket plan tasks; do echo x > "$PROY/.claude/commands/$c.md"; done
   echo propio > "$PROY/.claude/commands/mio.md"
-  printf '@AGENTS.md\n@.claude/stibios/base.md\n' > "$PROY/CLAUDE.md"
+  printf '@AGENTS.md\n@.claude/stibios/base.md\n\n%s\n' '- Comandos disponibles: `/ticket`, `/exportar`, `/spec`, `/plan`, `/tasks`, `/test`, `/documentar`.' > "$PROY/CLAUDE.md"
   printf 'Reglas: `.claude/stibios/base.md`.\n' > "$PROY/AGENTS.md"
   run instalar
   [ "$status" -eq 0 ]
@@ -65,8 +65,11 @@ setup() { setup_proyecto; }
   grep -qxF '@.agents/rules/stibios-base.md' "$PROY/CLAUDE.md"
   [ "$(grep -c 'stibios-base.md' "$PROY/CLAUDE.md")" -eq 1 ]
   grep -qF '`.agents/rules/stibios-base.md`' "$PROY/AGENTS.md"
+  [ "$(grep -cF '`/plan`' "$PROY/CLAUDE.md")" -eq 0 ]
+  grep -qF '`/planificar`, `/tareas`' "$PROY/CLAUDE.md"
   run doctor
   [ "$status" -eq 0 ]
+  [[ "$output" != *"menciona /plan"* ]]
 }
 
 @test "--modulos sin valor instala solo el nucleo" {

@@ -4,7 +4,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 
 ## [Sin publicar]
 
-## [0.3.0] - Sin fecha
+## [0.3.0] - 2026-12-17
 
 El kit deja de ser solo para Claude Code: una fuente común y neutra que leen Claude Code, Codex (OpenAI) y Antigravity (Google), con adaptadores finos para cada una. Sigue la documentación oficial vigente de las tres herramientas y los formatos abiertos [AGENTS.md](https://agents.md) y [Agent Skills](https://agentskills.io).
 
@@ -23,11 +23,12 @@ El kit deja de ser solo para Claude Code: una fuente común y neutra que leen Cl
 - `exportar` no se lanza sola: `disable-model-invocation` en Claude Code y `agents/openai.yaml` con `allow_implicit_invocation: false` en Codex.
 - `doctor.sh` comprueba las skills en las dos carpetas, que `AGENTS.md` mencione la base y avisa de la estructura y los comandos de la v0.2.0.
 - README: tabla de compatibilidad por herramienta (Claude Code, Codex, Antigravity y otras que leen `AGENTS.md`).
+- README: la tabla de versiones incluye el kit `v0.3.0` (con `stibios-init v0.3.0 --kit-ref v0.3.0`) y el inicio rápido clona `v0.3.0`.
 - README: la tabla de versiones recoge `stibios-init v0.3.0`, que descarga por defecto el kit `v0.2.0`, y la instalación con Cargo usa `--tag v0.3.0`.
 
 ### Migrar desde 0.2.0
 1. Ejecuta `install.sh` (o `sync-all.sh`) con la nueva versión. Borra lo que el kit generaba en `.claude/stibios/` y sus siete comandos de `.claude/commands/` (tus comandos con otro nombre no se tocan), crea `.agents/` y `.claude/skills/`, y cambia la ruta de la base en `CLAUDE.md` y `AGENTS.md`.
-2. Ejecuta `doctor.sh` y revisa el diff. Si tu `CLAUDE.md` menciona `/plan` o `/tasks`, cámbialos por `/planificar` y `/tareas`.
+2. Ejecuta `doctor.sh` y revisa el diff. `install.sh` cambia la lista de comandos que traía la plantilla de `CLAUDE.md` en la v0.2.0; si tu `CLAUDE.md` o tu `AGENTS.md` mencionan `/plan` o `/tasks` en otro sitio, `doctor.sh` avisa: cámbialos por `/planificar` y `/tareas`.
 3. Commitea `.agents/` y `.claude/skills/`.
 
 ## [0.2.0] - 2026-12-11
