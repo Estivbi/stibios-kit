@@ -4,6 +4,12 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 
 ## [Sin publicar]
 
+### Cambiado
+- README: la tabla de versiones recoge `stibios-init v0.4.0`, que descarga por defecto el kit `v0.3.0`, y la instalación con Cargo usa `--tag v0.4.0`.
+
+### Corregido
+- CHANGELOG: enlace de comparación de la `v0.3.0`; "Sin publicar" compara desde la `v0.3.0`.
+
 ## [0.3.0] - 2026-12-17
 
 El kit deja de ser solo para Claude Code: una fuente común y neutra que leen Claude Code, Codex (OpenAI) y Antigravity (Google), con adaptadores finos para cada una. Sigue la documentación oficial vigente de las tres herramientas y los formatos abiertos [AGENTS.md](https://agents.md) y [Agent Skills](https://agentskills.io).
@@ -86,6 +92,7 @@ Primera versión pública.
 ### Eliminado
 - Referencias a personas y proyectos concretos en las reglas y los agentes.
 
-[Sin publicar]: https://github.com/Estivbi/stibios-kit/compare/v0.2.0...HEAD
+[Sin publicar]: https://github.com/Estivbi/stibios-kit/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/Estivbi/stibios-kit/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/Estivbi/stibios-kit/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/Estivbi/stibios-kit/releases/tag/v0.1.0
