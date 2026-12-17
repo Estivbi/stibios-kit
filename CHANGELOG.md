@@ -4,7 +4,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 
 ## [Sin publicar]
 
-## [0.3.0] - 2026-12-16
+## [0.3.0] - 2026-12-17
 
 El kit deja de ser solo para Claude Code: una fuente común y neutra que leen Claude Code, Codex (OpenAI) y Antigravity (Google), con adaptadores finos para cada una. Sigue la documentación oficial vigente de las tres herramientas y los formatos abiertos [AGENTS.md](https://agents.md) y [Agent Skills](https://agentskills.io).
 
