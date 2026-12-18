@@ -69,3 +69,16 @@ setup() { KIT="$(cd "$BATS_TEST_DIRNAME/.." && pwd)"; }
   [[ "$v" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
   grep -q "\[$v\]" "$KIT/CHANGELOG.md"
 }
+
+@test "los verificadores declaran el hook de solo lectura y no tienen Write ni Edit" {
+  [ -x "$KIT/hooks/solo-lectura.sh" ]
+  for a in pr-reviewer seguridad; do
+    grep -qF '/.claude/hooks/solo-lectura.sh' "$KIT/agents/$a.md"
+    grep -q '^    - matcher: "Bash"$' "$KIT/agents/$a.md"
+    ! grep -qE '^tools:.*(Write|Edit)' "$KIT/agents/$a.md"
+  done
+}
+
+@test "los agentes por área trabajan en un worktree propio" {
+  for a in backend frontend devops; do grep -qx 'isolation: worktree' "$KIT/agents/$a.md"; done
+}

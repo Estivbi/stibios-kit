@@ -10,6 +10,7 @@
 # - skills del flujo (ticket, spec, ...): se sobrescriben siempre (las gestiona el kit), en
 #   .agents/skills/ (Codex, Antigravity) y en .claude/skills/ (Claude Code).
 # - verificadores: subagentes en .claude/agents/ (Claude Code) y skills en .agents/skills/.
+#   Su hook de solo lectura (.claude/hooks/solo-lectura.sh) lo gestiona el kit: se actualiza siempre.
 #   Los subagentes solo se copian si faltan (el proyecto puede personalizarlos), salvo con
 #   --force-agents. Nunca se borran agentes del proyecto (doctor.sh avisa de los que sobran).
 # - CLAUDE.md, DESIGN.md: nunca se sobrescriben si ya existen (a CLAUDE.md se le añaden los imports).
@@ -106,7 +107,7 @@ for f in CLAUDE.md AGENTS.md; do
 done
 
 mkdir -p "$DEST/.agents/rules" "$DEST/.agents/skills" "$DEST/$RUTA_HERRAMIENTAS" \
-         "$DEST/.claude/agents" "$DEST/.claude/skills"
+         "$DEST/.claude/agents" "$DEST/.claude/skills" "$DEST/.claude/hooks"
 
 # 2. Base (generada) y skills del flujo (gestionadas por el kit)
 componer_base "$KIT_DIR" > "$DEST/$RUTA_BASE"
@@ -120,6 +121,9 @@ done
 # herramientas del backlog (las usan las skills ticket y exportar sin necesitar el kit)
 cp "$KIT_DIR/scripts/backlog.sh" "$KIT_DIR/scripts/lib.sh" "$KIT_DIR/templates/ticket.md" "$DEST/$RUTA_HERRAMIENTAS/"
 chmod +x "$DEST/$RUTA_HERRAMIENTAS/backlog.sh"
+# hook de solo lectura de los verificadores (lo declaran en su front-matter)
+cp "$KIT_DIR/hooks/solo-lectura.sh" "$DEST/.claude/hooks/solo-lectura.sh"
+chmod +x "$DEST/.claude/hooks/solo-lectura.sh"
 
 # 3. Agentes que corresponden a la configuración: subagentes de Claude Code (solo los que
 #    faltan) y, para los verificadores, su skill para el resto de herramientas (siempre).

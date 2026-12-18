@@ -4,7 +4,16 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 
 ## [Sin publicar]
 
+### Añadido
+- Hook `PreToolUse` de solo lectura para los verificadores en Claude Code: `pr-reviewer` y `seguridad` lo declaran en su front-matter y el kit instala (y actualiza siempre) `.claude/hooks/solo-lectura.sh`. Bloquea con código 2 los comandos de `Bash` que escriben (redirecciones, `rm`, `sed -i`, `git commit`/`push`, `gh pr create`, `gh api -X POST`, instalar dependencias...) y deja pasar tests, linter y lecturas. Hasta ahora la regla "no modificas archivos" solo estaba en el prompt.
+- Los agentes por área (`backend`, `frontend`, `devops`) trabajan en un worktree propio (`isolation: worktree`).
+- Todos los agentes llevan `model: inherit` y un `color` para distinguirlos en Claude Code.
+- `doctor.sh` comprueba el hook (falta, desactualizado o sin permiso de ejecución) y avisa si un verificador no lo declara. Los agentes ya instalados no se sobrescriben: para recibir el hook, `scripts/install.sh <proyecto> --force-agents` (si no los has personalizado).
+- README: sección "¿Por qué no un agente por rol?".
+
 ### Cambiado
+- `devops` ya no da por suyos todos los hooks de `.claude/hooks/`: `solo-lectura.sh` lo gestiona el kit.
+- La CI pasa `shellcheck` también a `hooks/*.sh`.
 - README: la tabla de versiones recoge `stibios-init v0.4.0`, que descarga por defecto el kit `v0.3.0`, y la instalación con Cargo usa `--tag v0.4.0`.
 
 ### Corregido
