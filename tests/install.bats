@@ -217,3 +217,11 @@ setup() { setup_proyecto; }
   grep -q 'gestionan en Jira con el prefijo `KAN-<n>`' "$b"
   ! grep -q '{{' "$b"
 }
+
+@test "instala el hook de solo lectura ejecutable y la skill del verificador no hereda los hooks" {
+  instalar >/dev/null
+  [ -x "$PROY/.claude/hooks/solo-lectura.sh" ]
+  cmp -s "$KIT/hooks/solo-lectura.sh" "$PROY/.claude/hooks/solo-lectura.sh"
+  ! grep -q 'hooks:' "$PROY/.agents/skills/pr-reviewer/SKILL.md"
+  [ "$(sed -n 2p "$PROY/.agents/skills/pr-reviewer/SKILL.md")" = "name: pr-reviewer" ]
+}

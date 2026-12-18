@@ -41,6 +41,7 @@ CLAUDE.md                       # Claude Code: importa AGENTS.md y la base
 .agents/stibios/                # herramientas del backlog y versión del kit instalada
 .claude/skills/                 # skills del flujo para Claude Code
 .claude/agents/                 # subagentes de Claude Code: pr-reviewer (+ seguridad con su módulo)
+.claude/hooks/solo-lectura.sh   # hook que impide escribir a los verificadores (Claude Code)
 ```
 
 Skills del flujo: `ticket`, `exportar`, `spec`, `planificar`, `tareas`, `test` y `documentar`. En Claude Code se invocan con `/spec`, en Codex con `$spec` y en Antigravity con `/spec`.
@@ -65,8 +66,19 @@ Los servidores MCP (`.mcp.json`) se configuran para Claude Code; en Codex y Anti
 El kit sigue la [guía de Anthropic sobre sistemas multiagente](https://claude.com/blog/building-multi-agent-systems-when-and-how-to-use-them): repartir un mismo trabajo por puestos (uno diseña, otro programa, otro prueba, otro revisa) gasta de 3 a 10 veces más tokens y pierde contexto en cada traspaso. Por eso:
 
 - **Un solo agente lleva el ticket entero**: spec, tests, código y documentación. Quien escribe una función escribe sus tests.
-- **Verificadores con contexto limpio**: `pr-reviewer` (siempre) y `seguridad` (con su módulo) revisan la rama contra criterios concretos, ejecutan la suite completa y solo informan.
-- **Agentes por área opcionales**: `backend`, `frontend` y `devops` solo se instalan con `agentes_por_area: si`, para trabajar en paralelo partes independientes con el contrato ya fijado.
+- **Verificadores con contexto limpio**: `pr-reviewer` (siempre) y `seguridad` (con su módulo) revisan la rama contra criterios concretos, ejecutan la suite completa y solo informan. En Claude Code no tienen `Write` ni `Edit`, y un hook `PreToolUse` (`.claude/hooks/solo-lectura.sh`, declarado en su front-matter) bloquea los comandos de `Bash` que escriben: redirecciones, `rm`, `sed -i`, `git commit`, `gh pr create`... Una instrucción en el prompt no garantiza nada; el hook sí lo impone.
+- **Agentes por área opcionales**: `backend`, `frontend` y `devops` solo se instalan con `agentes_por_area: si`, para trabajar en paralelo partes independientes con el contrato ya fijado. Cada uno trabaja en su propio worktree de git (`isolation: worktree`) para no pisar a los demás.
+
+### ¿Por qué no un agente por rol?
+
+Es habitual montar un equipo fijo de subagentes (orquestador, implementador, tester, revisor). El kit no lo hace a propósito:
+
+- **El orquestador es tu sesión principal.** No hace falta un agente aparte para repartir: el agente principal lleva el ticket y lanza los verificadores cuando toca.
+- **No hay tester aparte.** Separar quien escribe los tests de quien escribe el código obliga a pasar todo el contexto de un agente a otro, y en cada traspaso se pierde algo. El orden "tests primero" lo garantiza la skill `test` (tests en rojo desde los criterios de la spec, commit `test(...)` antes que el código) y lo comprueba `pr-reviewer`.
+- **El revisor sí va aparte**, porque es el único rol que gana con no saber nada: juzga el resultado contra la spec, no las intenciones de quien lo hizo.
+- **Imponer, no pedir.** Lo que no se puede romper (que un verificador no escriba) se fuerza con hooks y herramientas permitidas, no solo con texto en el prompt. Los hooks de un subagente de proyecto solo se ejecutan después de aceptar la confianza en la carpeta del proyecto en Claude Code.
+
+Los hooks y el front-matter de subagentes son de Claude Code. En Codex y Antigravity los verificadores son skills y la regla de solo lectura está en su texto.
 
 La base generada incluye una sección "Cuándo usar subagentes" con los casos en que compensan. Si vienes de la `v0.1.0`, mira el [CHANGELOG](CHANGELOG.md).
 
@@ -81,6 +93,7 @@ El kit no envía datos a ningún sitio, no necesita cuentas y se puede usar desd
 |---|---|---|
 | `base/` | `core.md` (SDD/TDD, ramas, commits, seguridad) y `modulos/` (`ui`, `seguridad`, `devops`) | Se **genera** `.agents/rules/stibios-base.md` según la configuración; se regenera en cada sync |
 | `agents/` | Verificadores: `pr-reviewer` (núcleo) y `seguridad` (módulo). Por área, opcionales: `backend`, `frontend` (`ui`), `devops` | Subagentes de Claude Code: solo se copian los que faltan. Los verificadores se generan también como skill en `.agents/skills/` |
+| `hooks/` | `solo-lectura.sh`, hook de solo lectura de los verificadores | Se copia siempre a `.claude/hooks/` (lo gestiona el kit) |
 | `skills/` | `ticket`, `exportar`, `spec`, `planificar`, `tareas`, `test`, `documentar` | Se copian a `.agents/skills/` y `.claude/skills/` y se sobrescriben en cada sync |
 | `templates/` | `stibios.config.yml`, `AGENTS.md`, `CLAUDE.md`, `DESIGN.md` (solo con `ui`) | Solo si no existen |
 | `mcp/` | `ui.mcp.json` (Playwright, módulo `ui`), `jira.mcp.json` y `linear.mcp.json` (según `tracker`) y `refero.mcp.json` (opcional, plan Pro) | Se fusiona con `.mcp.json` sin pisar |

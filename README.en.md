@@ -41,6 +41,7 @@ CLAUDE.md                       # Claude Code: imports AGENTS.md and the base
 .agents/stibios/                # backlog tools and the installed kit version
 .claude/skills/                 # workflow skills for Claude Code
 .claude/agents/                 # Claude Code subagents: pr-reviewer (+ seguridad with its module)
+.claude/hooks/solo-lectura.sh   # hook that stops verifiers from writing (Claude Code)
 ```
 
 Workflow skills: `ticket`, `exportar`, `spec`, `planificar`, `tareas`, `test` and `documentar`. Invoke them with `/spec` in Claude Code, `$spec` in Codex and `/spec` in Antigravity.
@@ -65,8 +66,19 @@ MCP servers (`.mcp.json`) are set up for Claude Code; in Codex and Antigravity a
 The kit follows [Anthropic's guide to multi-agent systems](https://claude.com/blog/building-multi-agent-systems-when-and-how-to-use-them): splitting the same piece of work by role (one designs, one codes, one tests, one reviews) uses 3 to 10 times more tokens and loses context at every handoff. So:
 
 - **A single agent carries the whole ticket**: spec, tests, code and documentation. Whoever writes a function writes its tests.
-- **Verifiers with a clean context**: `pr-reviewer` (always) and `seguridad` (security, with its module) check the branch against concrete criteria, run the full suite and only report.
-- **Optional area agents**: `backend`, `frontend` and `devops` are installed only with `agentes_por_area: si`, to work in parallel on independent parts once the contract is fixed.
+- **Verifiers with a clean context**: `pr-reviewer` (always) and `seguridad` (security, with its module) check the branch against concrete criteria, run the full suite and only report. In Claude Code they have no `Write` or `Edit`, and a `PreToolUse` hook (`.claude/hooks/solo-lectura.sh`, declared in their front matter) blocks `Bash` commands that write: redirections, `rm`, `sed -i`, `git commit`, `gh pr create`... An instruction in the prompt guarantees nothing; the hook enforces it.
+- **Optional area agents**: `backend`, `frontend` and `devops` are installed only with `agentes_por_area: si`, to work in parallel on independent parts once the contract is fixed. Each one works in its own git worktree (`isolation: worktree`) so they don't step on each other.
+
+### Why not one agent per role?
+
+A common setup is a fixed team of subagents (orchestrator, implementer, tester, reviewer). The kit deliberately doesn't do that:
+
+- **The orchestrator is your main session.** There is no need for a separate agent to hand out work: the main agent carries the ticket and launches the verifiers when it's time.
+- **No separate tester.** Splitting whoever writes the tests from whoever writes the code means passing all the context from one agent to another, and something gets lost at every handoff. "Tests first" is guaranteed by the `test` skill (failing tests from the spec's criteria, a `test(...)` commit before the code) and checked by `pr-reviewer`.
+- **The reviewer does run separately**, because it's the only role that benefits from knowing nothing: it judges the result against the spec, not the intentions of whoever built it.
+- **Enforce, don't ask.** What must not break (a verifier must not write) is enforced with hooks and allowed tools, not just with text in the prompt. Hooks in a project subagent only run after you accept the workspace trust dialog for the project folder in Claude Code.
+
+Hooks and subagent front matter are Claude Code features. In Codex and Antigravity the verifiers are skills and the read-only rule lives in their text.
 
 The generated base includes a "Cuándo usar subagentes" (when to use subagents) section with the cases where they pay off. Coming from `v0.1.0`? See the [CHANGELOG](CHANGELOG.md).
 
@@ -83,6 +95,7 @@ The kit sends no data anywhere, needs no accounts and can be used from an intern
 |---|---|---|
 | `base/` | `core.md` (SDD/TDD, branches, commits, security) and `modulos/` (`ui`, `seguridad`, `devops`) | `.agents/rules/stibios-base.md` is **generated** from the configuration and regenerated on every sync |
 | `agents/` | Verifiers: `pr-reviewer` (core) and `seguridad` (module). Optional, per area: `backend`, `frontend` (`ui`), `devops` | Claude Code subagents: only missing ones are copied. Verifiers are also generated as skills in `.agents/skills/` |
+| `hooks/` | `solo-lectura.sh`, the verifiers' read-only hook | Always copied to `.claude/hooks/` (managed by the kit) |
 | `skills/` | `ticket`, `exportar`, `spec`, `planificar`, `tareas`, `test`, `documentar` | Copied to `.agents/skills/` and `.claude/skills/` and overwritten on every sync |
 | `templates/` | `stibios.config.yml`, `AGENTS.md`, `CLAUDE.md`, `DESIGN.md` (only with `ui`) | Only if they do not exist |
 | `mcp/` | `ui.mcp.json` (Playwright, `ui` module), `jira.mcp.json` and `linear.mcp.json` (depending on `tracker`), `refero.mcp.json` (optional, Pro plan) | Merged into `.mcp.json` without overwriting |

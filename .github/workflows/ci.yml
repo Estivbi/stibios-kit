@@ -18,7 +18,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - name: shellcheck
-        run: shellcheck -x -P SCRIPTDIR scripts/*.sh
+        run: shellcheck -x -P SCRIPTDIR scripts/*.sh hooks/*.sh
 
   tests:
     name: tests (${{ matrix.os }})
