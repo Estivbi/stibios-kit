@@ -24,7 +24,7 @@ stibios-kit propone una base común y abierta:
 Requisitos: bash (en Windows, WSL), `git` y `jq`.
 
 ```bash
-git clone --branch v0.3.0 https://github.com/Estivbi/stibios-kit.git ~/stibios-kit
+git clone --branch v0.4.0 https://github.com/Estivbi/stibios-kit.git ~/stibios-kit
 cd tu-proyecto
 ~/stibios-kit/scripts/install.sh . --modulos seguridad   # añade ui y devops si los necesitas
 ~/stibios-kit/scripts/doctor.sh .                        # comprueba la instalación
@@ -108,7 +108,7 @@ El kit no envía datos a ningún sitio, no necesita cuentas y se puede usar desd
 ## Instalación del kit (detalle)
 
 ```bash
-git clone --branch v0.3.0 https://github.com/Estivbi/stibios-kit.git   # versión fija; sin --branch, la última
+git clone --branch v0.4.0 https://github.com/Estivbi/stibios-kit.git   # versión fija; sin --branch, la última
 export STIBIOS_KIT="$PWD/stibios-kit"   # añádelo a tu shell para reutilizarlo
 ```
 
@@ -222,6 +222,7 @@ Mientras el kit esté en `0.x`, una versión menor (`0.2.0`) puede traer cambios
 
 | stibios-kit | stibios-init | Notas |
 |---|---|---|
+| `v0.4.0` | `v0.4.0` | Verificadores de solo lectura con hook en Claude Code. Con `stibios-init v0.4.0`: `--kit-ref v0.4.0` (avisa de que se probó con la `v0.3.0`, pero funciona) |
 | `v0.3.0` | `v0.4.0` | Claude Code, Codex y Antigravity. Versión que `stibios-init v0.4.0` descarga por defecto. Con `stibios-init v0.3.0` se puede usar con `--kit-ref v0.3.0` |
 | `v0.2.0` | `v0.3.0` | Un agente por ticket y verificadores. Versión que `stibios-init v0.3.0` descarga por defecto. Con `--kit` o `STIBIOS_KIT` avisa si usas otra versión |
 | `v0.1.0` | `v0.2.0` | Versión que `stibios-init v0.2.0` descarga por defecto. Con `stibios-init v0.3.0` se puede usar con `--kit-ref v0.1.0` |
