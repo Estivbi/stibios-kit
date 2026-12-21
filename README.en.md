@@ -30,6 +30,8 @@ cd your-project
 ~/stibios-kit/scripts/doctor.sh .                        # check the installation
 ```
 
+If you use Claude Code, open `claude` once in the project and accept the workspace trust dialog. Without that step, Claude Code silently skips the verifiers' read-only hook (also with `claude -p` in a new folder and in CI). `doctor.sh` warns you if it can't find that trust was accepted.
+
 What you get in your project:
 
 ```
@@ -76,7 +78,7 @@ A common setup is a fixed team of subagents (orchestrator, implementer, tester, 
 - **The orchestrator is your main session.** There is no need for a separate agent to hand out work: the main agent carries the ticket and launches the verifiers when it's time.
 - **No separate tester.** Splitting whoever writes the tests from whoever writes the code means passing all the context from one agent to another, and something gets lost at every handoff. "Tests first" is guaranteed by the `test` skill (failing tests from the spec's criteria, a `test(...)` commit before the code) and checked by `pr-reviewer`.
 - **The reviewer does run separately**, because it's the only role that benefits from knowing nothing: it judges the result against the spec, not the intentions of whoever built it.
-- **Enforce, don't ask.** What must not break (a verifier must not write) is enforced with hooks and allowed tools, not just with text in the prompt. Hooks in a project subagent only run after you accept the workspace trust dialog for the project folder in Claude Code.
+- **Enforce, don't ask.** What must not break (a verifier must not write) is enforced with hooks and allowed tools, not just with text in the prompt. Hooks in a project subagent only run after you accept the workspace trust dialog for the project folder in Claude Code; otherwise they are skipped silently, so in CI or with `claude -p` in a new folder the hook does not protect you.
 
 Hooks and subagent front matter are Claude Code features. In Codex and Antigravity the verifiers are skills and the read-only rule lives in their text.
 

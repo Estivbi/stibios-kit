@@ -19,6 +19,21 @@ ok()    { printf '✓ %s\n' "$1"; }
 aviso() { printf '⚠ %s\n' "$1"; AVISOS=$((AVISOS + 1)); }
 fallo() { printf '✗ %s\n' "$1"; ERRORES=$((ERRORES + 1)); }
 
+# confianza_claude <ruta>: 0 si ~/.claude.json (o $CLAUDE_CONFIG_DIR/.claude.json) marca la
+# carpeta o una superior con hasTrustDialogAccepted. Sin jq o sin el archivo, 1 (no consta).
+confianza_claude() {
+  local cfg="${CLAUDE_CONFIG_DIR:-$HOME}/.claude.json" d
+  command -v jq >/dev/null 2>&1 && [ -f "$cfg" ] || return 1
+  for d in "$1" "$(cd "$1" && pwd -P)"; do
+    while :; do
+      jq -e --arg p "$d" '.projects[$p].hasTrustDialogAccepted == true' "$cfg" >/dev/null 2>&1 && return 0
+      [ "$d" = / ] && break
+      d="$(dirname "$d")"
+    done
+  done
+  return 1
+}
+
 echo "Comprobando $DEST"
 
 # 1. Configuración
@@ -103,7 +118,8 @@ HOOK=.claude/hooks/solo-lectura.sh
 if [ ! -f "$DEST/$HOOK" ]; then fallo "falta $HOOK, el hook de solo lectura de los verificadores (ejecuta scripts/install.sh $DEST)"
 elif ! cmp -s "$KIT_DIR/hooks/solo-lectura.sh" "$DEST/$HOOK"; then aviso "$HOOK desactualizado (ejecuta scripts/install.sh $DEST)"
 elif [ ! -x "$DEST/$HOOK" ]; then aviso "$HOOK no es ejecutable (chmod +x $HOOK)"
-else ok "hook de solo lectura de los verificadores (Claude Code lo aplica tras aceptar la confianza en la carpeta)"
+elif confianza_claude "$DEST"; then ok "hook de solo lectura de los verificadores (confianza en la carpeta aceptada en Claude Code)"
+else aviso "no consta que hayas aceptado la confianza en esta carpeta en Claude Code: sin ella no carga el hook de solo lectura de los verificadores y no avisa (tampoco en claude -p ni en CI). Abre claude una vez en $DEST y acepta"
 fi
 for s in "$KIT_DIR"/skills/*/; do
   n="$(basename "$s")"

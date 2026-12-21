@@ -159,3 +159,26 @@ setup() { setup_proyecto; }
   [ "$status" -eq 0 ]
   [[ "$output" == *"el agente pr-reviewer no declara el hook de solo lectura"* ]]
 }
+
+@test "sin confianza aceptada en Claude Code: aviso de que el hook no se carga" {
+  instalar >/dev/null
+  run doctor
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"no consta que hayas aceptado la confianza"* ]]
+}
+
+@test "confianza aceptada en la carpeta: hook OK" {
+  instalar >/dev/null
+  confiar "$PROY"
+  run doctor
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"confianza en la carpeta aceptada"* ]]
+  [[ "$output" != *"no consta que hayas aceptado la confianza"* ]]
+}
+
+@test "confianza aceptada en una carpeta superior: hook OK" {
+  instalar >/dev/null
+  confiar "$(dirname "$PROY")"
+  run doctor
+  [[ "$output" == *"confianza en la carpeta aceptada"* ]]
+}
