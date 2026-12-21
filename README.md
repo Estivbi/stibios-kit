@@ -30,7 +30,7 @@ cd tu-proyecto
 ~/stibios-kit/scripts/doctor.sh .                        # comprueba la instalación
 ```
 
-Si usas Claude Code, abre `claude` una vez en el proyecto y acepta la confianza en la carpeta. Sin ese paso, Claude Code no carga el hook de solo lectura de los verificadores ni avisa de ello (tampoco con `claude -p` en una carpeta nueva ni en CI). `doctor.sh` te avisa si no consta que la hayas aceptado.
+Si usas Claude Code, abre `claude` una vez en la carpeta del proyecto y acepta la confianza (no vale la de una carpeta superior). Sin ese paso, Claude Code no carga el hook de solo lectura de los verificadores ni avisa de ello (tampoco con `claude -p` en una carpeta nueva ni en CI). `doctor.sh` te avisa si no consta que la hayas aceptado.
 
 Resultado en tu proyecto:
 

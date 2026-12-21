@@ -176,9 +176,10 @@ setup() { setup_proyecto; }
   [[ "$output" != *"no consta que hayas aceptado la confianza"* ]]
 }
 
-@test "confianza aceptada en una carpeta superior: hook OK" {
+@test "confianza solo en una carpeta superior: aviso (Claude Code no la hereda para los hooks)" {
   instalar >/dev/null
   confiar "$(dirname "$PROY")"
   run doctor
-  [[ "$output" == *"confianza en la carpeta aceptada"* ]]
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"no consta que hayas aceptado la confianza"* ]]
 }

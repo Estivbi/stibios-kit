@@ -20,16 +20,13 @@ aviso() { printf '⚠ %s\n' "$1"; AVISOS=$((AVISOS + 1)); }
 fallo() { printf '✗ %s\n' "$1"; ERRORES=$((ERRORES + 1)); }
 
 # confianza_claude <ruta>: 0 si ~/.claude.json (o $CLAUDE_CONFIG_DIR/.claude.json) marca la
-# carpeta o una superior con hasTrustDialogAccepted. Sin jq o sin el archivo, 1 (no consta).
+# carpeta exacta con hasTrustDialogAccepted. La confianza de una carpeta superior no basta:
+# Claude Code 2.1.352 ignora igualmente los hooks de los subagentes. Sin jq o sin el archivo, 1.
 confianza_claude() {
   local cfg="${CLAUDE_CONFIG_DIR:-$HOME}/.claude.json" d
   command -v jq >/dev/null 2>&1 && [ -f "$cfg" ] || return 1
   for d in "$1" "$(cd "$1" && pwd -P)"; do
-    while :; do
-      jq -e --arg p "$d" '.projects[$p].hasTrustDialogAccepted == true' "$cfg" >/dev/null 2>&1 && return 0
-      [ "$d" = / ] && break
-      d="$(dirname "$d")"
-    done
+    jq -e --arg p "$d" '.projects[$p].hasTrustDialogAccepted == true' "$cfg" >/dev/null 2>&1 && return 0
   done
   return 1
 }

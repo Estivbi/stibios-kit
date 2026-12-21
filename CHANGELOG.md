@@ -12,7 +12,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 - Todos los agentes llevan `model: inherit` y un `color` para distinguirlos en Claude Code.
 - `doctor.sh` comprueba el hook (falta, desactualizado o sin permiso de ejecución) y avisa si un verificador no lo declara. Los agentes ya instalados no se sobrescriben: para recibir el hook, `scripts/install.sh <proyecto> --force-agents` (si no los has personalizado).
 - README: sección "¿Por qué no un agente por rol?".
-- `doctor.sh` comprueba en `~/.claude.json` (o `$CLAUDE_CONFIG_DIR`) si aceptaste la confianza en la carpeta del proyecto o en una superior, y avisa si no consta: probado con Claude Code 2.1.352, sin confianza los hooks del front-matter de los subagentes se ignoran sin avisar. El inicio rápido del README explica que hay que abrir `claude` una vez y aceptarla.
+- `doctor.sh` comprueba en `~/.claude.json` (o `$CLAUDE_CONFIG_DIR`) si aceptaste la confianza en la carpeta exacta del proyecto, y avisa si no consta (la de una carpeta superior no basta): probado con Claude Code 2.1.352, sin confianza los hooks del front-matter de los subagentes se ignoran sin avisar. El inicio rápido del README explica que hay que abrir `claude` una vez y aceptarla.
 
 ### Cambiado
 - `devops` ya no da por suyos todos los hooks de `.claude/hooks/`: `solo-lectura.sh` lo gestiona el kit.

@@ -30,7 +30,7 @@ cd your-project
 ~/stibios-kit/scripts/doctor.sh .                        # check the installation
 ```
 
-If you use Claude Code, open `claude` once in the project and accept the workspace trust dialog. Without that step, Claude Code silently skips the verifiers' read-only hook (also with `claude -p` in a new folder and in CI). `doctor.sh` warns you if it can't find that trust was accepted.
+If you use Claude Code, open `claude` once in the project folder and accept the workspace trust dialog (trusting a parent folder is not enough). Without that step, Claude Code silently skips the verifiers' read-only hook (also with `claude -p` in a new folder and in CI). `doctor.sh` warns you if it can't find that trust was accepted.
 
 What you get in your project:
 
