@@ -24,11 +24,13 @@ stibios-kit propone una base común y abierta:
 Requisitos: bash (en Windows, WSL), `git` y `jq`.
 
 ```bash
-git clone --branch v0.3.0 https://github.com/Estivbi/stibios-kit.git ~/stibios-kit
+git clone --branch v0.4.0 https://github.com/Estivbi/stibios-kit.git ~/stibios-kit
 cd tu-proyecto
 ~/stibios-kit/scripts/install.sh . --modulos seguridad   # añade ui y devops si los necesitas
 ~/stibios-kit/scripts/doctor.sh .                        # comprueba la instalación
 ```
+
+Si usas Claude Code, abre `claude` una vez en la carpeta del proyecto y acepta la confianza (no vale la de una carpeta superior). Sin ese paso, Claude Code no carga el hook de solo lectura de los verificadores ni avisa de ello (tampoco con `claude -p` en una carpeta nueva ni en CI). `doctor.sh` te avisa si no consta que la hayas aceptado.
 
 Resultado en tu proyecto:
 
@@ -76,7 +78,7 @@ Es habitual montar un equipo fijo de subagentes (orquestador, implementador, tes
 - **El orquestador es tu sesión principal.** No hace falta un agente aparte para repartir: el agente principal lleva el ticket y lanza los verificadores cuando toca.
 - **No hay tester aparte.** Separar quien escribe los tests de quien escribe el código obliga a pasar todo el contexto de un agente a otro, y en cada traspaso se pierde algo. El orden "tests primero" lo garantiza la skill `test` (tests en rojo desde los criterios de la spec, commit `test(...)` antes que el código) y lo comprueba `pr-reviewer`.
 - **El revisor sí va aparte**, porque es el único rol que gana con no saber nada: juzga el resultado contra la spec, no las intenciones de quien lo hizo.
-- **Imponer, no pedir.** Lo que no se puede romper (que un verificador no escriba) se fuerza con hooks y herramientas permitidas, no solo con texto en el prompt. Los hooks de un subagente de proyecto solo se ejecutan después de aceptar la confianza en la carpeta del proyecto en Claude Code.
+- **Imponer, no pedir.** Lo que no se puede romper (que un verificador no escriba) se fuerza con hooks y herramientas permitidas, no solo con texto en el prompt. Los hooks de un subagente de proyecto solo se ejecutan después de aceptar la confianza en la carpeta del proyecto en Claude Code; si no, se ignoran sin aviso, así que en CI o con `claude -p` en una carpeta nueva el hook no protege.
 
 Los hooks y el front-matter de subagentes son de Claude Code. En Codex y Antigravity los verificadores son skills y la regla de solo lectura está en su texto.
 
@@ -108,7 +110,7 @@ El kit no envía datos a ningún sitio, no necesita cuentas y se puede usar desd
 ## Instalación del kit (detalle)
 
 ```bash
-git clone --branch v0.3.0 https://github.com/Estivbi/stibios-kit.git   # versión fija; sin --branch, la última
+git clone --branch v0.4.0 https://github.com/Estivbi/stibios-kit.git   # versión fija; sin --branch, la última
 export STIBIOS_KIT="$PWD/stibios-kit"   # añádelo a tu shell para reutilizarlo
 ```
 
@@ -222,6 +224,7 @@ Mientras el kit esté en `0.x`, una versión menor (`0.2.0`) puede traer cambios
 
 | stibios-kit | stibios-init | Notas |
 |---|---|---|
+| `v0.4.0` | `v0.4.0` | Verificadores de solo lectura con hook en Claude Code. Con `stibios-init v0.4.0`: `--kit-ref v0.4.0` (avisa de que se probó con la `v0.3.0`, pero funciona) |
 | `v0.3.0` | `v0.4.0` | Claude Code, Codex y Antigravity. Versión que `stibios-init v0.4.0` descarga por defecto. Con `stibios-init v0.3.0` se puede usar con `--kit-ref v0.3.0` |
 | `v0.2.0` | `v0.3.0` | Un agente por ticket y verificadores. Versión que `stibios-init v0.3.0` descarga por defecto. Con `--kit` o `STIBIOS_KIT` avisa si usas otra versión |
 | `v0.1.0` | `v0.2.0` | Versión que `stibios-init v0.2.0` descarga por defecto. Con `stibios-init v0.3.0` se puede usar con `--kit-ref v0.1.0` |

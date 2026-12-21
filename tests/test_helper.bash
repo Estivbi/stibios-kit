@@ -7,6 +7,14 @@ setup_proyecto() {
   mkdir -p "$PROY"
   git -C "$PROY" init -q
   export STIBIOS_REGISTRO="$BATS_TEST_TMPDIR/projects.txt"
+  # Configuración de Claude Code aislada: no lee el ~/.claude.json de quien ejecuta los tests.
+  export CLAUDE_CONFIG_DIR="$BATS_TEST_TMPDIR/claude"
+  mkdir -p "$CLAUDE_CONFIG_DIR"
+}
+
+# Marca una carpeta como de confianza en la configuración aislada de Claude Code.
+confiar() {
+  jq -n --arg p "$1" '{projects: {($p): {hasTrustDialogAccepted: true}}}' > "$CLAUDE_CONFIG_DIR/.claude.json"
 }
 
 instalar() { "$KIT/scripts/install.sh" "$PROY" "$@"; }

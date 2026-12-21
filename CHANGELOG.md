@@ -4,12 +4,15 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 
 ## [Sin publicar]
 
+## [0.4.0] - 2026-12-21
+
 ### Añadido
 - Hook `PreToolUse` de solo lectura para los verificadores en Claude Code: `pr-reviewer` y `seguridad` lo declaran en su front-matter y el kit instala (y actualiza siempre) `.claude/hooks/solo-lectura.sh`. Bloquea con código 2 los comandos de `Bash` que escriben (redirecciones, `rm`, `sed -i`, `git commit`/`push`, `gh pr create`, `gh api -X POST`, instalar dependencias...) y deja pasar tests, linter y lecturas. Hasta ahora la regla "no modificas archivos" solo estaba en el prompt.
 - Los agentes por área (`backend`, `frontend`, `devops`) trabajan en un worktree propio (`isolation: worktree`).
 - Todos los agentes llevan `model: inherit` y un `color` para distinguirlos en Claude Code.
 - `doctor.sh` comprueba el hook (falta, desactualizado o sin permiso de ejecución) y avisa si un verificador no lo declara. Los agentes ya instalados no se sobrescriben: para recibir el hook, `scripts/install.sh <proyecto> --force-agents` (si no los has personalizado).
 - README: sección "¿Por qué no un agente por rol?".
+- `doctor.sh` comprueba en `~/.claude.json` (o `$CLAUDE_CONFIG_DIR`) si aceptaste la confianza en la carpeta exacta del proyecto, y avisa si no consta (la de una carpeta superior no basta): probado con Claude Code 2.1.352, sin confianza los hooks del front-matter de los subagentes se ignoran sin avisar. El inicio rápido del README explica que hay que abrir `claude` una vez y aceptarla.
 
 ### Cambiado
 - `devops` ya no da por suyos todos los hooks de `.claude/hooks/`: `solo-lectura.sh` lo gestiona el kit.
@@ -101,7 +104,8 @@ Primera versión pública.
 ### Eliminado
 - Referencias a personas y proyectos concretos en las reglas y los agentes.
 
-[Sin publicar]: https://github.com/Estivbi/stibios-kit/compare/v0.3.0...HEAD
+[Sin publicar]: https://github.com/Estivbi/stibios-kit/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/Estivbi/stibios-kit/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/Estivbi/stibios-kit/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/Estivbi/stibios-kit/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/Estivbi/stibios-kit/releases/tag/v0.1.0

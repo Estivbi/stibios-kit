@@ -24,11 +24,13 @@ stibios-kit offers a shared, open base:
 Requirements: bash (on Windows, WSL), `git` and `jq`.
 
 ```bash
-git clone --branch v0.3.0 https://github.com/Estivbi/stibios-kit.git ~/stibios-kit
+git clone --branch v0.4.0 https://github.com/Estivbi/stibios-kit.git ~/stibios-kit
 cd your-project
 ~/stibios-kit/scripts/install.sh . --modulos seguridad   # add ui and devops if you need them
 ~/stibios-kit/scripts/doctor.sh .                        # check the installation
 ```
+
+If you use Claude Code, open `claude` once in the project folder and accept the workspace trust dialog (trusting a parent folder is not enough). Without that step, Claude Code silently skips the verifiers' read-only hook (also with `claude -p` in a new folder and in CI). `doctor.sh` warns you if it can't find that trust was accepted.
 
 What you get in your project:
 
@@ -76,7 +78,7 @@ A common setup is a fixed team of subagents (orchestrator, implementer, tester, 
 - **The orchestrator is your main session.** There is no need for a separate agent to hand out work: the main agent carries the ticket and launches the verifiers when it's time.
 - **No separate tester.** Splitting whoever writes the tests from whoever writes the code means passing all the context from one agent to another, and something gets lost at every handoff. "Tests first" is guaranteed by the `test` skill (failing tests from the spec's criteria, a `test(...)` commit before the code) and checked by `pr-reviewer`.
 - **The reviewer does run separately**, because it's the only role that benefits from knowing nothing: it judges the result against the spec, not the intentions of whoever built it.
-- **Enforce, don't ask.** What must not break (a verifier must not write) is enforced with hooks and allowed tools, not just with text in the prompt. Hooks in a project subagent only run after you accept the workspace trust dialog for the project folder in Claude Code.
+- **Enforce, don't ask.** What must not break (a verifier must not write) is enforced with hooks and allowed tools, not just with text in the prompt. Hooks in a project subagent only run after you accept the workspace trust dialog for the project folder in Claude Code; otherwise they are skipped silently, so in CI or with `claude -p` in a new folder the hook does not protect you.
 
 Hooks and subagent front matter are Claude Code features. In Codex and Antigravity the verifiers are skills and the read-only rule lives in their text.
 
@@ -110,7 +112,7 @@ The kit sends no data anywhere, needs no accounts and can be used from an intern
 ## Installing the kit (details)
 
 ```bash
-git clone --branch v0.3.0 https://github.com/Estivbi/stibios-kit.git   # pinned version; without --branch, the latest
+git clone --branch v0.4.0 https://github.com/Estivbi/stibios-kit.git   # pinned version; without --branch, the latest
 export STIBIOS_KIT="$PWD/stibios-kit"   # add it to your shell profile to reuse it
 ```
 
@@ -225,6 +227,7 @@ While the kit is at `0.x`, a minor release (`0.2.0`) may include breaking change
 
 | stibios-kit | stibios-init | Notes |
 |---|---|---|
+| `v0.4.0` | `v0.4.0` | Read-only verifiers enforced by a hook in Claude Code. With `stibios-init v0.4.0`: `--kit-ref v0.4.0` (it warns that it was tested with `v0.3.0`, but it works) |
 | `v0.3.0` | `v0.4.0` | Claude Code, Codex and Antigravity. The version `stibios-init v0.4.0` downloads by default. With `stibios-init v0.3.0`, use `--kit-ref v0.3.0` |
 | `v0.2.0` | `v0.3.0` | One agent per ticket plus verifiers. The version `stibios-init v0.3.0` downloads by default. With `--kit` or `STIBIOS_KIT` it warns if you use another version |
 | `v0.1.0` | `v0.2.0` | The version `stibios-init v0.2.0` downloads by default. With `stibios-init v0.3.0` it can be used with `--kit-ref v0.1.0` |
