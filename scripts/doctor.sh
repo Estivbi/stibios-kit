@@ -95,7 +95,16 @@ done
 for a in $VERIFICADORES; do
   case "$ESPERADOS" in *" $a "*) ;; *) continue ;; esac
   [ -f "$DEST/.agents/skills/$a/SKILL.md" ] || fallo "falta la skill del verificador $a en .agents/skills/"
+  if [ -f "$DEST/.claude/agents/$a.md" ] && ! grep -qF 'solo-lectura.sh' "$DEST/.claude/agents/$a.md"; then
+    aviso "el agente $a no declara el hook de solo lectura (ejecuta scripts/install.sh $DEST --force-agents si no lo has personalizado)"
+  fi
 done
+HOOK=.claude/hooks/solo-lectura.sh
+if [ ! -f "$DEST/$HOOK" ]; then fallo "falta $HOOK, el hook de solo lectura de los verificadores (ejecuta scripts/install.sh $DEST)"
+elif ! cmp -s "$KIT_DIR/hooks/solo-lectura.sh" "$DEST/$HOOK"; then aviso "$HOOK desactualizado (ejecuta scripts/install.sh $DEST)"
+elif [ ! -x "$DEST/$HOOK" ]; then aviso "$HOOK no es ejecutable (chmod +x $HOOK)"
+else ok "hook de solo lectura de los verificadores (Claude Code lo aplica tras aceptar la confianza en la carpeta)"
+fi
 for s in "$KIT_DIR"/skills/*/; do
   n="$(basename "$s")"
   for dir in .agents/skills .claude/skills; do

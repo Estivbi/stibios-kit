@@ -143,3 +143,19 @@ setup() { setup_proyecto; }
   [[ "$output" == *"CLAUDE.md menciona /plan"* ]]
   [[ "$output" == *"CLAUDE.md menciona /tasks"* ]]
 }
+
+@test "falta el hook de solo lectura: error" {
+  instalar >/dev/null
+  rm "$PROY/.claude/hooks/solo-lectura.sh"
+  run doctor
+  [ "$status" -eq 1 ]
+  [[ "$output" == *"falta .claude/hooks/solo-lectura.sh"* ]]
+}
+
+@test "verificador de una versión anterior sin hook: aviso" {
+  instalar >/dev/null
+  printf -- '---\nname: pr-reviewer\ndescription: x\ntools: Read\n---\n' > "$PROY/.claude/agents/pr-reviewer.md"
+  run doctor
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"el agente pr-reviewer no declara el hook de solo lectura"* ]]
+}
