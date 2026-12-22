@@ -4,6 +4,9 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 
 ## [Sin publicar]
 
+### Cambiado
+- README: la tabla de versiones recoge `stibios-init v0.5.0`, que descarga por defecto el kit `v0.4.0`, y la instalación con Cargo usa `--tag v0.5.0`.
+
 ## [0.4.0] - 2026-12-21
 
 ### Añadido

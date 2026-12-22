@@ -121,7 +121,7 @@ export STIBIOS_KIT="$PWD/stibios-kit"   # añádelo a tu shell para reutilizarlo
 Descarga el binario de tu sistema desde las [releases de stibios-rust](https://github.com/Estivbi/stibios-rust/releases) (Linux, macOS y Windows, con su `.sha256`) o instálalo con Cargo:
 
 ```bash
-cargo install --locked --git https://github.com/Estivbi/stibios-rust --tag v0.4.0 stibios-init
+cargo install --locked --git https://github.com/Estivbi/stibios-rust --tag v0.5.0 stibios-init
 stibios-init new mi-proyecto --modulos ui,seguridad,devops   # proyecto nuevo + kit
 stibios-init install ~/proyectos/mi-proyecto                 # proyecto existente
 stibios-init doctor ~/proyectos/mi-proyecto                  # comprobar la instalación
@@ -224,7 +224,7 @@ Mientras el kit esté en `0.x`, una versión menor (`0.2.0`) puede traer cambios
 
 | stibios-kit | stibios-init | Notas |
 |---|---|---|
-| `v0.4.0` | `v0.4.0` | Verificadores de solo lectura con hook en Claude Code. Con `stibios-init v0.4.0`: `--kit-ref v0.4.0` (avisa de que se probó con la `v0.3.0`, pero funciona) |
+| `v0.4.0` | `v0.5.0` | Verificadores de solo lectura con hook en Claude Code. Versión que `stibios-init v0.5.0` descarga por defecto. Con `stibios-init v0.4.0` se puede usar con `--kit-ref v0.4.0` (avisa de la versión, pero funciona) |
 | `v0.3.0` | `v0.4.0` | Claude Code, Codex y Antigravity. Versión que `stibios-init v0.4.0` descarga por defecto. Con `stibios-init v0.3.0` se puede usar con `--kit-ref v0.3.0` |
 | `v0.2.0` | `v0.3.0` | Un agente por ticket y verificadores. Versión que `stibios-init v0.3.0` descarga por defecto. Con `--kit` o `STIBIOS_KIT` avisa si usas otra versión |
 | `v0.1.0` | `v0.2.0` | Versión que `stibios-init v0.2.0` descarga por defecto. Con `stibios-init v0.3.0` se puede usar con `--kit-ref v0.1.0` |
